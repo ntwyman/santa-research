@@ -4,7 +4,8 @@
 //      "P i minPartial pools exits merges trims states" where pools/exits/merges are the relaxation events on the
 //      cheapest retained path (counters follow the cost-minimising predecessor; ties keep the first; they never
 //      influence any decision);
-//  (3) R7_POOL marker unchanged.  With NSLOT=10 and 3 args the output is identical to the original.
+//  (3) threshold guard raised from 5 to 6: tracked slot sum <= (99+100*5)/5 = 119 < 128 still fits 7 bits (G1 note);
+//  (4) R7_POOL marker unchanged.  With NSLOT=10 and 3 args the output is identical to the original.
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -20,6 +21,7 @@ using Key=__uint128_t;
 constexpr int INF=1000000000;
 constexpr int SB=7*NSLOT, LASTSH=7*(NSLOT-1), SECSH=7*(NSLOT-2);
 static_assert(SB+3<=128,"key too wide");
+static_assert((99+100*5)/5<128,"H=6 slot width");
 constexpr Key MASK=(Key(1)<<SB)-1;
 bool merged=false; long long nTrims=0;
 int threshold,charge;
@@ -83,7 +85,7 @@ int main(int argc,char **argv){
  int n,k;
  if((argc!=4&&argc!=6)||!(cin>>n)||n<1||n>300000)return 1;
  int stop=argc==6?atoi(argv[4]):0,period=argc==6?atoi(argv[5]):1<<30; if(stop<0||stop>=n||period<1)return 1;
- threshold=atoi(argv[2]); charge=atoi(argv[3]); if(threshold<3||threshold>5||charge<3||charge>threshold)return 1; k=atoi(argv[1]); if(k<1||k>100000)return 1;
+ threshold=atoi(argv[2]); charge=atoi(argv[3]); if(threshold<3||threshold>6||charge<3||charge>threshold)return 1; k=atoi(argv[1]); if(k<1||k>100000)return 1;
  vector<int> c(n);
  for(auto& x:c)if(!(cin>>x)||x<=0||x>100||(x!=2 && x%5))return 1;
  vector<Layer> cur(threshold,Layer(k)),next(threshold,Layer(k));
