@@ -38,7 +38,7 @@ x_t = B_t − ⌈S_t/W⌉ ≥ 0. Current UB−volume = 47,630; R7 claims 41,611 
 - F14 (A1b, 9f9c8fd): on suffix windows m=500..2000, R7 K=32768 = exact floor (K=8192 loses 0/0/3/7); UB is exactly optimal on 5 consecutive freed sets covering the last ~4k items (conditional mode, 372 brute-force checks). Geometric fit of K-scaling (gain ×0.449 per 4×K) → conjecture: UB slack ≈1,260 (range 500–2,000), LB loss at K=32768 ≈950.
 - F15 (A1b) — **REFUTED as a theorem by G2 (83c7b28; lead re-ran verify_ce.py: 3/3 PASS)**. Counterexamples at H=C=4: CE1b c=[65,60,95,35,65,5,60], K=2: R7 30, alternative selection 33 = OPT; CE2 single trim with credits, K=4: 22 vs 23. Holds only for a single isolated trim, single credit class, uniform waste. Original claim: cost-ranked trim already gives the pooled state the max achievable cost; no alternative ranking can raise it, so cost-to-go ranking cannot reduce pooling loss. Fix must reduce pooled capacity.
 - F16 (A2d, d40616c): UB conditionally locally optimal on half-shifted 1k grid (301 windows) and aligned + shifted 2k grids (301 windows, covering every adjacent 1k pair); positive controls recover all six v14 gains (40). 37.2 CPU-min. Tension with F14's slack estimate (~1,260): either the slack needs rearrangements longer than 2k indices / outside D,E limits, or the K-extrapolation overstates slack. E005 (K=98,304) discriminates.
-- F17 (E005 levels, provisional pending audit replay): R7 K=98,304 = 10,245,621,297, only +75 over K=32768 (predicted ≈520; ratio 0.064 vs 0.449 before). 11,600 CPU-s, 341 MB. Trim loss is nearly exhausted on full data; the geometric fit (F14) is falsified. Remaining 2,139 gap is either structural R7 loss not controlled by K (aggregate H=4/C=4 clipping, ten-slot merge, reservation relaxation) or real UB slack requiring rearrangements beyond 2k windows (F16).
+- F17 (E005, both engines — confirmed): R7 K=98,304 = 10,245,621,297, only +75 over K=32768 (predicted ≈520; ratio 0.064 vs 0.449 before). 11,600 CPU-s, 341 MB. Trim loss is nearly exhausted on full data; the geometric fit (F14) is falsified. Remaining 2,139 gap is either structural R7 loss not controlled by K (aggregate H=4/C=4 clipping, ten-slot merge, reservation relaxation) or real UB slack requiring rearrangements beyond 2k windows (F16).
 
 ## Decisions
 - D1 (2026-12-22): Operator preflight confirmed by Nick (subscription, $0 API). Specialists launched via Paseo.
@@ -54,6 +54,7 @@ x_t = B_t − ⌈S_t/W⌉ ≥ 0. Current UB−volume = 47,630; R7 claims 41,611 
 - D10 (2026-12-22, Nick approved): R7 K=98,304 on both engines (~7 CPU-h, beyond the D9 cycle-2 budget). E005.
 - D11 (lead): accept R7 K=32768 LB 10,245,621,222 (E004, both engines agree). Gap 2,214.
 - D12 (2026-12-22 ~20:45 GMT, Nick): push main to GitHub after accepted checkpoints (done: a9ce159). Nick offline ~12 h; all CPU allocations pre-authorized for that window (local compute only; no paid credits/permission changes).
+- D13 (lead): accept R7 K=98,304 LB 10,245,621,297 (E005, both engines agree). Gap 2,139. No further K increases planned.
 
 ## Queue
 1. Finish E001 (R7 full replay, both engines). 2. A1/A2/A3 first-cycle assignments (see STATE.md). 3. H4 targeted exact window re-optimisation — launch when a specialist slot frees.
