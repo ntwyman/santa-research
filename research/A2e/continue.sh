@@ -16,7 +16,7 @@ while [ "$count" -gt 0 ]; do
     cut=$(tail -1 "$csv" | cut -d, -f2)
     if [ "$cut" = 0 ]; then break; fi
     peak=$(tail -1 "$csv" | cut -d, -f5)
-    [ "$peak" -le 2000000 ] || exit 2
+    [ "$peak" -le 5000000 ] || exit 2
   fi
   while [ -e "$out/$name$band-$i.log" ]; do i=$((i+1)); done
   sh research/A2e/run.sh "$name$band-$i" "sh research/A2e/$build.sh && python research/A2e/grid.py $band $opts --seconds 210"

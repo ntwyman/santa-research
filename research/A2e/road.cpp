@@ -255,7 +255,7 @@ int main(int argc,char **argv) {
         double start=double(clock())/CLOCKS_PER_SEC;
         while (d.i>=stop && d.i>=high-1000) {
             d.step();
-            if (double(clock())/CLOCKS_PER_SEC>=budget || d.st.maxrows>2000000) break;
+            if (double(clock())/CLOCKS_PER_SEC>=budget || d.st.maxrows>5000000) break;
         }
         d.check();
         d.save(path);
@@ -269,6 +269,6 @@ int main(int argc,char **argv) {
         if (d.keep) cout<<" "<<d.ceiling<<" "<<d.cuts;
         cout<<endl;
         assert(d.minimum()!=INF);
-        if (double(clock())/CLOCKS_PER_SEC>=budget || d.st.maxrows>2000000) break;
+        if (double(clock())/CLOCKS_PER_SEC>=budget || d.st.maxrows>5000000) break;
     }
 }
