@@ -3,6 +3,7 @@
 #include <ctime>
 #include <fstream>
 #include <string>
+#include <cstdlib>
 
 #ifdef REENTRY
 constexpr int D=24, E=14, largest=255;
@@ -56,7 +57,19 @@ struct DP {
     vector<Layer> cur, next;
     Stats st;
     int i;
-    explicit DP(const Input &a):q(a),cur(N),next(N),i(q.n-1) {cur[0].put(0,0,0,0);}
+    Cost ceiling;
+    size_t keep=0;
+    uint64_t cuts=0;
+    vector<Cost> prices;
+    explicit DP(const Input &a):q(a),cur(N),next(N),i(q.n-1),ceiling(q.band) {
+        cur[0].put(0,0,0,0);
+#ifdef REENTRY
+        if (getenv("KEEP")) {
+            keep=stoul(getenv("KEEP"));
+            assert(keep>0 && q.band==0);
+        }
+#endif
+    }
 
     void step() {
         const int w=i?1:4;
@@ -65,7 +78,7 @@ struct DP {
             int t=z/5-q.rise[i], credit=z%5;
             Key k=r.key;
             Cost val=r.cost+Cost(t-q.ub[i])*w;
-            bool fit=t>=0 && val+q.after[i][t]<=q.band;
+            bool fit=t>=0 && val+q.after[i][t]<=ceiling;
             if (!fit && t>=0) continue; // bound monotone in excess
             if (q.c[i]==2 && credit) {
                 assert(t>=0);
@@ -73,7 +86,7 @@ struct DP {
                 continue;
             }
             if (dominated(cur[z],r)) continue;
-            bool open=val+w+q.after[i][t+1]<=q.band;
+            bool open=val+w+q.after[i][t+1]<=ceiling;
             auto place=[&](int x,int after){
                 if (fit) {
                     auto &dest=next[5*t+after];
@@ -103,8 +116,8 @@ struct DP {
         // All earlier history is forgotten. e is the AFTER-step excess.
         assert(q.ub[i]<=E+1);
         for (int e=0; e<q.ub[i]; ++e) {
-            Cost v=q.band+1+Cost(e-q.ub[i])*w;
-            if (v+q.after[i][e]>q.band) continue;
+            Cost v=ceiling+1+Cost(e-q.ub[i])*w;
+            if (v+q.after[i][e]>ceiling) continue;
             for (int cr=0; cr<=4; ++cr) {
                 int total=100*e+q.slack[i]-2*cr;
                 if (total<0) continue;
@@ -113,6 +126,32 @@ struct DP {
         }
 #endif
         cur.swap(next);
+#ifdef REENTRY
+        if (keep) {
+            size_t total=0;
+            for (const auto &l:cur) total+=l.rows.size();
+            if (total>keep) {
+                prices.clear();
+                for (int z=0;z<N;++z) for (auto &r:cur[z].rows)
+                    prices.push_back(r.cost+q.after[i][z/5]);
+                nth_element(prices.begin(),prices.begin()+keep,prices.end());
+                assert(prices[keep]<=ceiling);
+                ceiling=prices[keep]-1;
+                ++cuts;
+                // This layer will only be queried by dominated(), next is
+                // cleared before insertion. Rebuild to avoid stale keys.
+                for (int z=0;z<N;++z) {
+                    auto &l=cur[z];
+                    if (l.rows.empty()) continue;
+                    Layer &dest=next[z];
+                    dest.clear();
+                    for (auto &r:l.rows) if (r.cost+q.after[i][z/5]<=ceiling)
+                        dest.put(r.key,r.cost,r.level,r.parent);
+                    swap(l,dest);
+                }
+            }
+        }
+#endif
         size_t count=0;
         for (auto &l:cur) count+=l.rows.size();
         st.rows+=count;
@@ -120,7 +159,7 @@ struct DP {
         --i;
     }
     Cost minimum() const {
-        Cost best=INF;
+        Cost best=keep?ceiling+1:INF;
         for (const auto &l:cur) for (const auto &r:l.rows) best=min(best,r.cost);
         return best;
     }
@@ -144,6 +183,7 @@ struct DP {
     void save(const string &path) const {
         ofstream f(path+".tmp",ios::binary);
         f<<q.n<<" "<<q.band<<" "<<i<<"\n";
+        if (keep) f<<keep<<" "<<ceiling<<" "<<cuts<<"\n";
         for (auto &l:cur) {
             uint32_t n=l.rows.size();
             f.write((const char*)&n,sizeof(n));
@@ -158,6 +198,10 @@ struct DP {
         int n,band;
         f>>n>>band>>i;
         assert(n==q.n && band==q.band && f.get()=='\n');
+        if (keep) {
+            size_t k; f>>k>>ceiling>>cuts;
+            assert(k==keep && f.get()=='\n');
+        }
         for (auto &l:cur) {
             l.clear();
             uint32_t n=0;
@@ -206,7 +250,9 @@ int main(int argc,char **argv) {
 #ifdef REENTRY
             <<" "<<d.origin()
 #endif
-            <<endl;
+            ;
+        if (d.keep) cout<<" "<<d.ceiling<<" "<<d.cuts;
+        cout<<endl;
         assert(d.minimum()!=INF);
         if (double(clock())/CLOCKS_PER_SEC>=budget || d.st.maxrows>2000000) break;
     }

@@ -42,3 +42,15 @@ The remaining suffix of the scan must stay within the band. If this
 relaxation is cheap, test whether it excludes gains at least as large
 as the remaining global gap. Stress-test the re-entry proof against
 tiny exact optima. Any global bound is provisional pending review.
+
+Fixed last-return seeds already confer about 30 minutes of false credit
+in the first 30k positions. That slack makes the fixed-band search
+progressively more expensive. Try a nonincreasing ceiling C, initially
+zero. If a layer is too large, lower C just below the first excluded
+integer price (including unavoidable future peak from volume rises).
+This is a ceiling on the running cost difference, not a limit on how
+many real paths may beat it. At the terminal cut take the smaller of
+the best survivor and C+1. A better real history has to stay inside C
+from its last re-entry onward. All seeds on step i must use the OLD
+ceiling before that step. Track every decrease. Run exact-oracle,
+small K and whole-road pilots before larger K.

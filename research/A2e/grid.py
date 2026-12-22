@@ -1,6 +1,7 @@
 """Run complete road, or the standalone v14 prefix ending at its first empty cut."""
 import argparse
 import csv
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -56,8 +57,13 @@ if __name__=='__main__':
     arg.add_argument('--seed',action='store_true')
     a=arg.parse_args()
     if a.seed: FIELDS.append('origin')
+    prefix='seed_' if a.seed else ''
+    if 'KEEP' in os.environ:
+        assert a.seed and a.band==0
+        FIELDS.extend(['ceiling','cuts'])
+        prefix='k'+os.environ['KEEP']+'_'
     s,g=inputs(V14 if a.control else UB)
     if a.control:
         s=s[:1173]
         g=[x for x in g if max(x)<len(s)]
-    solve(('seed_' if a.seed else '')+('v14_' if a.control else 'ub_')+str(a.band),s,g,a.band,a.stop,a.seconds)
+    solve(prefix+('v14_' if a.control else 'ub_')+str(a.band),s,g,a.band,a.stop,a.seconds)
