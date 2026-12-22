@@ -122,3 +122,15 @@ higher K and the pressure proof's two-smallest merge enabled whenever
 storage fills. Record all those relaxations and require no dropped
 transitions. Test that code path with deliberately tiny slot capacity
 and the independent oracle before running the normal width.
+
+## Test for a necessary crossing
+
+The pressure relaxation on the entire full suffix returns zero.
+To lift the suffix count restriction, an extra suffix group would
+need to save 1177 or more in charges from cuts at least 1173 to
+pay for carrying that group through the frozen head. Use the K=50,000
+global partial price already recorded at 1459 (39 incumbent excess
+charges away) to exclude it, with a proof for the lookahead.
+Independently test unrestricted optimality of the 1173-item head by
+last re-entry at increasing ceilings. If both succeed, a strict gain
+must cross index 1173, even if both sides change and group counts vary.

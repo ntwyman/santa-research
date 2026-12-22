@@ -257,3 +257,46 @@ and the other reservation type leave w unchanged. The exchange and
 dominance rules never change the sequence of reservation choices.
 The claim here concerns this explicit construction, since an arbitrary
 partition need not have a conversion satisfying the early pair cap.
+
+## Excluding extra suffix groups from a strict improvement
+
+Use the complete K=50,000 run with no omissions, separately from the
+full-suffix calculation. The last stored cut before 1173 is j=1459.
+There the reported minimum is −1102 and the adaptive ceiling is −1080.
+Every earlier ceiling (earlier in scan order) is at least −1080.
+The incumbent pays 39 excess units on cuts 1173 through 1458 inclusive.
+
+Suppose a suffix-only partition improves with k≥1 extra groups, holding
+the head fixed. Equivalently the candidate suffix and the old head can
+be combined into a better plan. Its difference d at cut a=1173 satisfies
+
+    d_a ≤ −(a+3) k − 1 = −1176 k − 1,
+
+since all lower cuts carry exactly k extra groups, with weight four at
+zero. Convert just the suffix to a reservation history. Its counts only
+decrease. If the count falls to the volume minimum this contradicts
+the full-count result. Otherwise use k for the remaining positive
+difference. The inequality continues to hold. On every cut from j
+down to a we have d ≤ d_a+39 ≤ −1138, by nonnegative candidate excess.
+
+For this contradiction the last-return induction only needs to reach j.
+One must still check the future peak test even though the induction
+stops early. At cuts down through j, choose the last re-entry before
+or at j (or the initial state). From it down to j the path stays within
+the computed ceilings. For a test along this stretch, the future
+volume-only projection cannot exceed the path's actual relative charge
+down to a, in particular on [a,j]. After cut a the projected excess is
+at most k. The **very next** step below a has a volume rise because the
+suffix has zero volume slack and every item is positive. Subsequently
+the projected excess never exceeds k−1. Thus the peak projected price
+there is at most
+
+    d_a + 1176 (k−1) ≤ −1177.
+
+This is below every ceiling used before reaching j. Hence no projected
+future peak can eliminate the last representative needed through j.
+Its price there would be at most −1138, contradicting the recorded
+minimum −1102. Fewer than the old 67,978 suffix groups are impossible
+by volume. This argument does not add two independent local bounds.
+It excludes a specific kind of improving history using the whole-road
+frontier and an exact charge for every lower cut.
