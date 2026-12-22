@@ -47,5 +47,19 @@ class TestOracle(unittest.TestCase):
             score([99, 2], [[0, 1]])
 
 
+class TestCertificate(unittest.TestCase):
+    def test_certificate(self):
+        from certify import certify
+
+        for sizes in itertools.product((0, 2, 3), repeat=5):
+            value, groups = solve(sizes, W=4, L=0)
+            self.assertEqual(certify(sizes, groups, W=4, L=0), value)
+            singletons = [[i] for i in range(5)]
+            if value < 15:
+                with self.assertRaisesRegex(ValueError, "cheaper plan"):
+                    certify(sizes, singletons, W=4, L=0)
+        self.assertEqual(certify([0, 0], [[0, 1]], W=0), 5)
+
+
 if __name__ == "__main__":
     unittest.main()
