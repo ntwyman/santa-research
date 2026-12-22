@@ -4,7 +4,11 @@
 #include <fstream>
 #include <string>
 
-constexpr int D=25, E=14;
+#ifdef REENTRY
+constexpr int D=24, E=14, largest=255;
+#else
+constexpr int D=25, E=14, largest=19;
+#endif
 constexpr int N=5*(E+1);
 using H=array<Cost,E+2>;
 struct Stats {
@@ -65,7 +69,7 @@ struct DP {
             if (!fit && t>=0) continue; // bound monotone in excess
             if (q.c[i]==2 && credit) {
                 assert(t>=0);
-                next[t*5+credit-1].put(k,val,t,0);
+                next[t*5+credit-1].put(k,val,t,r.parent);
                 continue;
             }
             if (dominated(cur[z],r)) continue;
@@ -76,24 +80,38 @@ struct DP {
                     int j=0;
                     while (slot(k,j) && slot(k,j)<x) ++j;
                     if (slot(k,j)==x) {
-                        dest.put(erase_at(k,j),val,t,0);
+                        dest.put(erase_at(k,j),val,t,r.parent);
                         return;
                     }
                     for (int last=0; slot(k,j); ++j) {
                         int y=slot(k,j);
                         if (y==last) continue;
                         last=y;
-                        dest.put(insert_room(erase_at(k,j),y-x),val,t,0);
+                        dest.put(insert_room(erase_at(k,j),y-x),val,t,r.parent);
                     }
                 }
                 if (!open) return;
                 if (t+1>E) { ++st.excess; return; }
                 if (x!=20 && slot(k,D-1)) { ++st.width; return; }
-                next[5*(t+1)+after].put(insert_room(k,20-x),val+w,t+1,0);
+                next[5*(t+1)+after].put(insert_room(k,20-x),val+w,t+1,r.parent);
             };
             if (q.c[i]==2) {place(1,1); place(2,4);}
             else place(q.c[i]/5,credit);
         }
+#ifdef REENTRY
+        // Cover the final transition from relative cost > band to <= band.
+        // All earlier history is forgotten. e is the AFTER-step excess.
+        assert(q.ub[i]<=E+1);
+        for (int e=0; e<q.ub[i]; ++e) {
+            Cost v=q.band+1+Cost(e-q.ub[i])*w;
+            if (v+q.after[i][e]>q.band) continue;
+            for (int cr=0; cr<=4; ++cr) {
+                int total=100*e+q.slack[i]-2*cr;
+                if (total<0) continue;
+                next[5*e+cr].put(insert_room(0,total/5),v,e,i+1);
+            }
+        }
+#endif
         cur.swap(next);
         size_t count=0;
         for (auto &l:cur) count+=l.rows.size();
@@ -106,11 +124,17 @@ struct DP {
         for (const auto &l:cur) for (const auto &r:l.rows) best=min(best,r.cost);
         return best;
     }
+    int origin() const {
+        Cost best=minimum();
+        for (const auto &l:cur) for (const auto &r:l.rows)
+            if (r.cost==best) return int(r.parent)-1;
+        return -1;
+    }
     void check() const {
         for (int z=0;z<N;++z) for (const auto &r:cur[z].rows) {
             int sum=0;
             for (int j=0;slot(r.key,j);++j) {
-                assert(j<D && slot(r.key,j)<=19 && (!j || slot(r.key,j)>=slot(r.key,j-1)));
+                assert(j<D && slot(r.key,j)<=largest && (!j || slot(r.key,j)>=slot(r.key,j-1)));
                 sum+=slot(r.key,j);
             }
             int waste=(i+1==q.n?0:q.slack[i+1])+100*(z/5)-5*sum-2*(z%5);
@@ -141,7 +165,7 @@ struct DP {
             for (uint32_t j=0;j<n;++j) {
                 State r;
                 f.read((char*)&r,sizeof(r));
-                l.put(r.key,r.cost,r.level,0);
+                l.put(r.key,r.cost,r.level,r.parent);
             }
         }
         assert(f && f.peek()==EOF);
@@ -178,7 +202,11 @@ int main(int argc,char **argv) {
         d.save(path);
         cout<<high<<" "<<d.i+1<<" "<<d.minimum()<<" "<<d.st.rows<<" "<<d.st.maxrows
             <<" "<<d.st.peakAt<<" "<<d.st.width<<" "<<d.st.excess<<" "
-            <<double(clock())/CLOCKS_PER_SEC-start<<endl;
+            <<double(clock())/CLOCKS_PER_SEC-start
+#ifdef REENTRY
+            <<" "<<d.origin()
+#endif
+            <<endl;
         assert(d.minimum()!=INF);
         if (double(clock())/CLOCKS_PER_SEC>=budget || d.st.maxrows>2000000) break;
     }

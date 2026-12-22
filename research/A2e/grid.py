@@ -53,9 +53,11 @@ if __name__=='__main__':
     arg.add_argument('--seconds',type=int,default=180)
     arg.add_argument('--stop',type=int,default=0)
     arg.add_argument('--control',action='store_true')
+    arg.add_argument('--seed',action='store_true')
     a=arg.parse_args()
+    if a.seed: FIELDS.append('origin')
     s,g=inputs(V14 if a.control else UB)
     if a.control:
         s=s[:1173]
         g=[x for x in g if max(x)<len(s)]
-    solve(('v14_' if a.control else 'ub_')+str(a.band),s,g,a.band,a.stop,a.seconds)
+    solve(('seed_' if a.seed else '')+('v14_' if a.control else 'ub_')+str(a.band),s,g,a.band,a.stop,a.seconds)
