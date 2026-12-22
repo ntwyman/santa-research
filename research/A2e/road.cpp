@@ -1,0 +1,185 @@
+// Forward dynamic program, scanning actual positions from high to low.
+#include "slots.h"
+#include <ctime>
+#include <fstream>
+#include <string>
+
+constexpr int D=25, E=14;
+constexpr int N=5*(E+1);
+using H=array<Cost,E+2>;
+struct Stats {
+    uint64_t rows=0, maxrows=0, width=0, excess=0;
+    int peakAt=-1;
+};
+struct Input {
+    int n, band;
+    vector<int> c, rise, ub, slack;
+    vector<H> after;
+    void read() {
+        cin>>n>>band;
+        assert(cin && 1<=n && n<=300000 && 0<=band && band<=1000000);
+        c.resize(n); rise.resize(n); ub.resize(n); slack.resize(n);
+        for (auto &x:c) {
+            cin>>x;
+            assert(x==2 || (x>0 && x<=100 && x%5==0));
+        }
+        for (auto &u:ub) {cin>>u; assert(u==0 || u==1);}
+        assert(cin);
+        int s=0, e=0;
+        for (int i=n-1; i>=0; --i) {
+            rise[i]=c[i]>s;
+            s+=100*rise[i]-c[i];
+            slack[i]=s;
+            e+=ub[i]-rise[i];
+            assert(e>=0);
+            ub[i]=e;
+        }
+        // Lower bound on the peak of future relative charges: opening
+        // only when required by volume. A terminal margin of band sets
+        // a separate final price limit of zero relative to the UB.
+        after.resize(n);
+        after[0].fill(band);
+        for (int i=1; i<n; ++i)
+            for (int j=0; j<=E+1; ++j) {
+                int t=max(0,j-rise[i-1]);
+                after[i][j]=max(Cost(0),after[i-1][t]+Cost(t-ub[i-1])*(i==1?4:1));
+            }
+    }
+};
+
+struct DP {
+    const Input &q;
+    vector<Layer> cur, next;
+    Stats st;
+    int i;
+    explicit DP(const Input &a):q(a),cur(N),next(N),i(q.n-1) {cur[0].put(0,0,0,0);}
+
+    void step() {
+        const int w=i?1:4;
+        for (auto &l:next) l.clear();
+        for (int z=0; z<N; ++z) for (const State &r:cur[z].rows) {
+            int t=z/5-q.rise[i], credit=z%5;
+            Key k=r.key;
+            Cost val=r.cost+Cost(t-q.ub[i])*w;
+            bool fit=t>=0 && val+q.after[i][t]<=q.band;
+            if (!fit && t>=0) continue; // bound monotone in excess
+            if (q.c[i]==2 && credit) {
+                assert(t>=0);
+                next[t*5+credit-1].put(k,val,t,0);
+                continue;
+            }
+            if (dominated(cur[z],r)) continue;
+            bool open=val+w+q.after[i][t+1]<=q.band;
+            auto place=[&](int x,int after){
+                if (fit) {
+                    auto &dest=next[5*t+after];
+                    int j=0;
+                    while (slot(k,j) && slot(k,j)<x) ++j;
+                    if (slot(k,j)==x) {
+                        dest.put(erase_at(k,j),val,t,0);
+                        return;
+                    }
+                    for (int last=0; slot(k,j); ++j) {
+                        int y=slot(k,j);
+                        if (y==last) continue;
+                        last=y;
+                        dest.put(insert_room(erase_at(k,j),y-x),val,t,0);
+                    }
+                }
+                if (!open) return;
+                if (t+1>E) { ++st.excess; return; }
+                if (x!=20 && slot(k,D-1)) { ++st.width; return; }
+                next[5*(t+1)+after].put(insert_room(k,20-x),val+w,t+1,0);
+            };
+            if (q.c[i]==2) {place(1,1); place(2,4);}
+            else place(q.c[i]/5,credit);
+        }
+        cur.swap(next);
+        size_t count=0;
+        for (auto &l:cur) count+=l.rows.size();
+        st.rows+=count;
+        if (count>st.maxrows) {st.maxrows=count; st.peakAt=i;}
+        --i;
+    }
+    Cost minimum() const {
+        Cost best=INF;
+        for (const auto &l:cur) for (const auto &r:l.rows) best=min(best,r.cost);
+        return best;
+    }
+    void check() const {
+        for (int z=0;z<N;++z) for (const auto &r:cur[z].rows) {
+            int sum=0;
+            for (int j=0;slot(r.key,j);++j) {
+                assert(j<D && slot(r.key,j)<=19 && (!j || slot(r.key,j)>=slot(r.key,j-1)));
+                sum+=slot(r.key,j);
+            }
+            int waste=(i+1==q.n?0:q.slack[i+1])+100*(z/5)-5*sum-2*(z%5);
+            assert(waste>=0 && r.level==z/5);
+        }
+    }
+    void save(const string &path) const {
+        ofstream f(path+".tmp",ios::binary);
+        f<<q.n<<" "<<q.band<<" "<<i<<"\n";
+        for (auto &l:cur) {
+            uint32_t n=l.rows.size();
+            f.write((const char*)&n,sizeof(n));
+            f.write((const char*)l.rows.data(),n*sizeof(State));
+        }
+        f.close(); assert(f);
+        assert(rename((path+".tmp").c_str(),path.c_str())==0);
+    }
+    void load(const string &path) {
+        ifstream f(path,ios::binary);
+        if (!f) return;
+        int n,band;
+        f>>n>>band>>i;
+        assert(n==q.n && band==q.band && f.get()=='\n');
+        for (auto &l:cur) {
+            l.clear();
+            uint32_t n=0;
+            f.read((char*)&n,sizeof(n));
+            for (uint32_t j=0;j<n;++j) {
+                State r;
+                f.read((char*)&r,sizeof(r));
+                l.put(r.key,r.cost,r.level,0);
+            }
+        }
+        assert(f && f.peek()==EOF);
+        check();
+    }
+};
+
+int main(int argc,char **argv) {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    if (argc==1) {
+        int m; cin>>m;
+        while(m--) {
+            Input q; q.read(); DP d(q);
+            while (d.i>=0) { d.step(); d.check(); }
+            cout<<d.minimum()<<" "<<d.st.width<<" "<<d.st.excess<<"\n";
+        }
+        return 0;
+    }
+    assert(argc==4);
+    Input q; q.read(); DP d(q);
+    string path=argv[1];
+    int stop=stoi(argv[2]);
+    double budget=stod(argv[3]);
+    d.load(path);
+    while (d.i>=stop) {
+        d.st=Stats{};
+        int high=d.i+1;
+        double start=double(clock())/CLOCKS_PER_SEC;
+        while (d.i>=stop && d.i>=high-1000) {
+            d.step();
+            if (double(clock())/CLOCKS_PER_SEC>=budget || d.st.maxrows>2000000) break;
+        }
+        d.check();
+        d.save(path);
+        cout<<high<<" "<<d.i+1<<" "<<d.minimum()<<" "<<d.st.rows<<" "<<d.st.maxrows
+            <<" "<<d.st.peakAt<<" "<<d.st.width<<" "<<d.st.excess<<" "
+            <<double(clock())/CLOCKS_PER_SEC-start<<endl;
+        assert(d.minimum()!=INF);
+        if (double(clock())/CLOCKS_PER_SEC>=budget || d.st.maxrows>2000000) break;
+    }
+}
