@@ -77,7 +77,7 @@ Gap against UB 10,245,623,436 is 5,979 / 3,381 / **2,214** at K = 2048 / 8192 / 
    the prediction is a **gain of about 550–650** (gap ≈ 1,600) for about 3 CPU-hours per engine. This is an
    extrapolation from E004's 3,695 CPU-s. Running the H=4 levels in parallel inside each step could cut wall time up to
    4× and is pure engineering.
-2. **Do not prototype a cost-to-go-ranked trim** [thm]. A pooled state must be able to follow every discarded
+2. **[RETRACTED — refuted by G2, research/G2/review.md]** ~~Do not prototype a cost-to-go-ranked trim [thm].~~ A pooled state must be able to follow every discarded
    witness's plan at the same charges, so its cost must be ≤ the minimum discarded cost. Keeping only states cheaper
    than the K-th smallest cost already makes the minimum discarded cost equal to the cut, which is the largest value it
    can take under any choice of at most K−1 kept states. So any other ranking, whether by cost-to-go or a heuristic,
