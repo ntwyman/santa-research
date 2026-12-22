@@ -17,11 +17,13 @@ struct Stats {
     int peakAt=-1;
 };
 struct Input {
-    int n, band;
+    int n, band, first=4;
     vector<int> c, rise, ub, slack;
     vector<H> after;
     void read() {
         cin>>n>>band;
+        if (getenv("OFFSET")) first+=stoi(getenv("OFFSET"));
+        assert(4<=first && first<=300004);
         assert(cin && 1<=n && n<=300000 && 0<=band && band<=1000000);
         c.resize(n); rise.resize(n); ub.resize(n); slack.resize(n);
         for (auto &x:c) {
@@ -47,7 +49,7 @@ struct Input {
         for (int i=1; i<n; ++i)
             for (int j=0; j<=E+1; ++j) {
                 int t=max(0,j-rise[i-1]);
-                after[i][j]=max(Cost(0),after[i-1][t]+Cost(t-ub[i-1])*(i==1?4:1));
+                after[i][j]=max(Cost(0),after[i-1][t]+Cost(t-ub[i-1])*(i==1?first:1));
             }
     }
 };
@@ -77,7 +79,7 @@ struct DP {
     }
 
     void step() {
-        const int w=i?1:4;
+        const int w=i?1:q.first;
         for (auto &l:next) l.clear();
         for (int z=0; z<N; ++z) for (const State &r:cur[z].rows) {
             int t=z/5-q.rise[i], credit=z%5;
