@@ -7,6 +7,7 @@ from decimal import Decimal
 from hashlib import sha256
 import json
 from pathlib import Path
+from compare import signature
 
 root = Path('experiments/E-A2e')
 a, n = 1173, 300000
@@ -59,6 +60,10 @@ assert sum(i+4 for i in h if i < a) == 154103
 assert sum(s[:a]) == 26838 and sum(s[a:]) == 6797800
 assert sorted((max(g),sum(s[i] for i in g)) for g in u if sum(s[i] for i in g)<100) == [
     (2,45),(17,95),(196,99),(738,99)]
+assert json.loads((root/'check.json').read_text()) == dict(
+    plan_sha256=sha256(Path('data/ub_a2b.json').read_bytes()).hexdigest(),
+    data_sha256=sha256(Path('data/santas_list_capacities.json').read_bytes()).hexdigest(),
+    n=n,W=100,L=3,groups=len(u),cost=cost,volume_lb=10245575846,total_size=sum(s))
 print('inputs and head/suffix verified', len(tight)-1, 'nonempty tight suffixes')
 
 controls = rows('calibration')
@@ -129,6 +134,16 @@ for name,j,excess,minimum,ceiling in [('k50000_ub_0',1459,39,-1102,-1080),
     r = next(t for t in tables[name] if int(t['lo']) == j)
     assert (int(r['min_delta']),int(r['ceiling'])) == (minimum,ceiling)
     assert sum(b[a:j]) == excess and -(a+4)+excess < minimum <= ceiling
+
+split = rows('split20000')
+if int(split[-1]['lo']) == 0:
+    sig = signature(root/'split20000.csv')
+    print('split summary',sig)
+    assert sig['terminal'] <= 0 and any(int(r['lo']) == 16000 for r in split)
+    trajectory('split20000',sig['terminal'],merged=sig['merges'],final_c=sig['J'])
+else:
+    print('INCOMPLETE split run',split[-1]['lo'])
+assert set(tables) | {'runs','calibration','split20000'} == {p.stem for p in root.glob('*.csv')}
 
 receipts = rows('runs')
 assert len(set(r['run'] for r in receipts)) == len(receipts)
