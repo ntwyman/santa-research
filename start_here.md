@@ -230,6 +230,6 @@ Continue making progress within the agreed envelope. Do not leave workers indefi
 
 Success is not the number of agents, commits, scheduled runs, automation features or experiments completed. It is a growing body of rigorous, reproducible mathematical knowledge and a defensible reduction in the global optimality gap — ultimately a certificate of the optimum, if we can find one.
 
-Use Paseo to coordinate agents. Use Git to preserve knowledge. Use mathematics to choose what to investigate. Use computation to test and establish results. Keep these concerns separate.
+Use Paseo to coordinate agents. Use Git to preserve knowledge. Use mathematics to choose what to investigate. Use computation to test and establish results. Keep these concerns separate. Computation should run within Docker containers.
 
 This charter is your authority to begin.
