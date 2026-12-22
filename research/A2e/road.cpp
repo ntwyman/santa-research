@@ -13,7 +13,7 @@ constexpr int D=25, E=14, largest=19;
 constexpr int N=5*(E+1);
 using H=array<Cost,E+2>;
 struct Stats {
-    uint64_t rows=0, maxrows=0, width=0, excess=0;
+    uint64_t rows=0, maxrows=0, width=0, excess=0, merges=0;
     int peakAt=-1;
 };
 struct Input {
@@ -132,8 +132,19 @@ struct DP {
                 }
                 if (!open) return;
                 if (t+1>E) { ++st.excess; return; }
-                if (x!=20 && slot(k,D-1)) { ++st.width; return; }
-                next[5*(t+1)+after].put(insert_room(k,20-x),val+w,t+1,r.parent);
+                Key opened=k;
+                if (x!=20 && slot(k,D-1)) {
+#if defined(REENTRY) && defined(PRESSURE)
+                    // Relaxation only. Merge the two smallest old rooms.
+                    ++st.merges;
+                    int joined=slot(k,0)+slot(k,1);
+                    assert(joined<31);
+                    opened=insert_room(erase_at(erase_at(k,0),0),joined);
+#else
+                    ++st.width; return;
+#endif
+                }
+                next[5*(t+1)+after].put(insert_room(opened,20-x),val+w,t+1,r.parent);
             };
             if (q.c[i]==2) {
 #ifdef PAIRS
@@ -312,6 +323,9 @@ int main(int argc,char **argv) {
             <<" "<<d.origin()
 #endif
             ;
+#ifdef PRESSURE
+        cout<<" "<<d.st.merges;
+#endif
         if (d.keep) cout<<" "<<d.ceiling<<" "<<d.cuts;
         cout<<endl;
         assert(d.minimum()!=INF);

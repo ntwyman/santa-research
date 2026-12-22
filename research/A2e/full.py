@@ -54,5 +54,7 @@ if __name__=='__main__':
         os.environ['OFFSET']=str(a)
         if seed: FIELDS.append('origin')
         prefix='bound_' if seed else ''
-        if '--pressure' in sys.argv: prefix='pressure_'
+        if '--pressure' in sys.argv:
+            prefix='pressure_'
+            FIELDS.append('merges')
         solve(prefix+'full_'+sys.argv[1],s[a:],tail,int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]))
