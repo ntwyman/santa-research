@@ -48,6 +48,7 @@ x_t = B_t − ⌈S_t/W⌉ ≥ 0. Current UB−volume = 47,630; R7 claims 41,611 
 - F12 (G1): A3b's nth_element-tie concern is unfounded (strict `cost < cut`); G1 part-1 proof also discharges H5 Claim W for σ ≥ 0. Code limits: K ≤ 100,000, H ≤ 5 (widen types beyond).
 - D8 (lead): accept R7 K=8192 LB 10,245,620,055 (same accepted proof, valid for all K; two engines agree). Gap 3,381.
 - D9 (2026-12-22, Nick approved): cycle 2 budget 4 CPU-hours (beyond E004). Allocation: A2c UB sweep ≤150 CPU-min, A1b gap split ≤60, lead reserve 30. Nick open to more if useful.
+- D10 (2026-12-22, Nick approved): R7 K=98,304 on both engines (~7 CPU-h, beyond the D9 cycle-2 budget). E005.
 
 ## Queue
 1. Finish E001 (R7 full replay, both engines). 2. A1/A2/A3 first-cycle assignments (see STATE.md). 3. H4 targeted exact window re-optimisation — launch when a specialist slot frees.

@@ -31,6 +31,8 @@ Spend so far (measured): lead 6.3, A2 0.8, A3 6.8, A3b 1.9, A1 6.5, A2b 8.0 = 30
 ## Cycle 2 (from 2026-12-22, D9: 4 CPU-h)
 A2c ≤150 CPU-min, A1b ≤60, lead reserve ≈30; E004 under D5.
 
+E005 (D10): R7 K=98,304 both engines started 2026-12-22 ~16:40 UTC, ~3–4 h wall.
+
 ## Next action
 Collect E001; collect A1–A3; route strongest claim to independent review; brief Nick.
 
