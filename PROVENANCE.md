@@ -27,3 +27,5 @@ clang 14.0.6, numpy 2.2.1, ortools 9.12.4544, highspy 1.9.0). Local image id
 `sha256:a8caac3b803784ba92f49fe469fc7a6446b8d259897c4f87e17222dc317d6126`.
 Run all solver computation via `compute/run.sh` (no network, read-only root, caps dropped,
 default 2 CPUs / 4 GiB / 300 s wall).
+| `data/ub_a2b.json` | `efd2339af17f74f3f326f7c6da53c34665ce0ec49683e6964cf617c331457ca4` | A2b (Codex), branch a2b-window @ 004793f; built from v14 by exact window re-optimisation; window locations from E002 (D3) |
+| `tools/r7/{levels,audit}.cpp` | 5a152283…f480 / e7a5cbf3…01ee | verbatim copies of santai @ 7faa387 `solvers/experiments/math/r7/levels.cpp`, `lead/r6/audit.cpp` |
