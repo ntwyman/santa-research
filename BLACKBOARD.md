@@ -53,6 +53,7 @@ x_t = B_t − ⌈S_t/W⌉ ≥ 0. Current UB−volume = 47,630; R7 claims 41,611 
 - D9 (2026-12-22, Nick approved): cycle 2 budget 4 CPU-hours (beyond E004). Allocation: A2c UB sweep ≤150 CPU-min, A1b gap split ≤60, lead reserve 30. Nick open to more if useful.
 - D10 (2026-12-22, Nick approved): R7 K=98,304 on both engines (~7 CPU-h, beyond the D9 cycle-2 budget). E005.
 - D11 (lead): accept R7 K=32768 LB 10,245,621,222 (E004, both engines agree). Gap 2,214.
+- D12 (2026-12-22 ~20:45 GMT, Nick): push main to GitHub after accepted checkpoints (done: a9ce159). Nick offline ~12 h; all CPU allocations pre-authorized for that window (local compute only; no paid credits/permission changes).
 
 ## Queue
 1. Finish E001 (R7 full replay, both engines). 2. A1/A2/A3 first-cycle assignments (see STATE.md). 3. H4 targeted exact window re-optimisation — launch when a specialist slot frees.
