@@ -8,7 +8,7 @@ Last update: 2026-12-22 (lead, cycle 1 start)
 | Data | `data/santas_list_capacities.json` sha256 1cd1b759…778f, n=300,000, Σc=6,824,638, W=100, L=3 | verified (hash + independent checker) |
 | UB (v14) | **10,245,623,476** (68,247 groups), `data/santa_v14.json` sha256 92bcaac9…6a25 | **verified** by independent `validation/check.py` and inherited `check_v14` |
 | Volume LB | 10,245,575,846 | verified (independent) |
-| R7 reservation LB | 10,245,617,457 | inherited; replay E001 in progress; proof audit pending (A1, A2). NOT yet accepted |
+| R7 reservation LB | 10,245,617,457 | inherited; **replayed** E001 (both engines, new env) ; proof audit pending (A1, A2). NOT yet accepted |
 | Accepted LB | 10,245,575,846 (volume) | — |
 | Gap (accepted) | 47,630 | — |
 | Gap (if R7 accepted) | 6,019 | — |
@@ -24,7 +24,7 @@ See `assignments/`. Lead agent 10416c47-5707-491d-a5fe-0a3cc27dfb84 (workspace w
 
 ## Budget (provisional, start_here.md §6)
 ≤3 concurrent specialists; per run ≤5 min wall, 2 CPU, 4 GiB; cycle target ≤30 CPU-min solver work.
-Lead spend so far: E001 R7 replay ≈ 7–8 CPU-min (2 full single-thread runs + prefixes).
+Lead spend so far: E001 R7 replay 6.3 CPU-min measured.
 
 ## Next action
 Collect E001; collect A1–A3; route strongest claim to independent review; brief Nick.
