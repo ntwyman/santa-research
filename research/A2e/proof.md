@@ -191,3 +191,69 @@ batches. The native checkpoint is for the same build and platform.
 No trimmed row count or final cost is fed back as an initial state.
 The in-repository records are progress and result tables. Reproduction
 starts from the empty suffix.
+
+## Full suffix and changing ceilings
+
+At the first positive cut a=1173 with zero free room in U, every
+group meeting the suffix lies wholly inside it. Indeed the mass there
+equals 100 times its count of touching groups. All these groups are
+full. Fix the head and keep this suffix count. Every new suffix group
+must be full too. Its number of twos is a multiple of five by reduction
+modulo five, so the reservation conversion uses only batches of five.
+Any deletion of a whole group in the conversion would leave too little
+capacity. In fact all free room and all outstanding credit must vanish
+at the last step. The physical code disables pairs and forces e=0 at
+the end. It scans actual items. In local coordinates position 0 has
+weight a+4. This is the exact original-index objective restricted to
+the suffix. The CSV coordinates for this variant are local, so add a
+to get road coordinates, also for a nonnegative seed origin.
+
+In a last-return test on this class, the slack identity has w=0. Only
+integer room totals are possible, so a return needs 100 e+s−2c
+nonnegative and divisible by five. The single-slot continuation and
+all pruning arguments still apply. A constant-ceiling test hit its
+implementation width limit and is excluded from any bound claim.
+
+The separate pressure test uses predetermined, sometimes rising ceilings.
+In increasing local order set
+
+    p_0 = 0,  p_{i+1} = max(0, p_i + 4 b_i − 1)
+    C_0 = 0,  C_i = max(A, min(80, 18 + floor(p_i/5)))  for i > 0.
+
+C_n is nonnegative. Its particular shape affects running time and
+strength only. Since p_i ≤ p_{i+1}+1, the ceiling can rise by at most
+one unit on a scan step. A last re-entry now requires
+
+    C_{i+1} + 1 + u_i (e−b_i) ≤ C_i.
+
+For a rise also try e=b_i. Larger e cannot qualify. Use exactly the
+same lower price C_{i+1}+1 plus that step's charge as before. Replace
+the zero term inside the peak recurrence at i>0 by A−C_i. At zero
+set h_0(0)=A and for positive excess use a prohibitive value. Inductively
+d+h_i(e) lower-bounds A plus the maximum future d_j−C_j including
+the current cut, with infeasible terminal excess rejected. Hence the
+test d+h_i(e)≤A includes every path that will remain within the future
+ceilings. The last-return proof needs no other monotonicity assumption.
+A zero minimum excludes strict improvements without imposing any
+spending limit, subject to the fixed head and full suffix count.
+
+Only the pressure relaxation handles a saturated slot array by merging
+the two smallest old slots before inserting a new residual. The sum
+can accept all contents of the two sets without affecting future credit.
+The width is 23 and total room at most 299 units, so this sum is at
+most floor(2·299/23)=26. At most one slot can require the extension
+field. Every such merge is counted separately from unrepresented
+openings. The ordinary physical runs never pool any rooms.
+
+## Limiting early pairs while freeing the head
+
+For the two-pair mode the scan is again over all actual road positions,
+with all group counts possible. Permit at most two pair purchases while
+i≥1173. Below 1173 lift this restriction. At an uncovered two credit
+is zero. From the slack identity w equals the *previous* volume slack
+modulo five, since 100 e is divisible by five. With w≤2 this residue
+recovers the exact count before each such purchase. Ordinary placements
+and the other reservation type leave w unchanged. The exchange and
+dominance rules never change the sequence of reservation choices.
+The claim here concerns this explicit construction, since an arbitrary
+partition need not have a conversion satisfying the early pair cap.

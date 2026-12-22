@@ -115,3 +115,10 @@ at most one in scan order, so e=b is also eligible for a seed. Use the
 exact future ceilings in the volume lookahead. Recheck the construction
 against full offset optima. Prioritize this test if the constant-return
 pilot slows under accumulated fictitious credit.
+
+The K=200,000 test hit 59 omitted width transitions near 62k. Discard
+that trial as evidence of a bound. Rerun from the empty suffix with
+higher K and the pressure proof's two-smallest merge enabled whenever
+storage fills. Record all those relaxations and require no dropped
+transitions. Test that code path with deliberately tiny slot capacity
+and the independent oracle before running the normal width.

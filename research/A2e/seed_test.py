@@ -22,9 +22,11 @@ for family,s,_ in suite():
         data.append((case(s,old,0 if variant!=1 or 'KEEP' in os.environ else rng.randint(0,4)),opt-value))
 raw=str(len(data))+'\n'+''.join(x for x,_ in data)
 lines=subprocess.check_output(['/tmp/road'],input=raw,text=True).splitlines()
-loose=0
+loose=merges=0
 for (raw,delta),s in zip(data,lines,strict=True):
-    lb,w,e=map(int,s.split())
+    lb,w,e,*counts=map(int,s.split())
+    merges+=sum(counts)
     assert w==e==0 and lb<=delta,(raw,delta,s)
     loose+=lb<delta
-print('relaxation passed',len(lines),'loose',loose)
+if 'STRESS' in os.environ: assert merges>0
+print('relaxation passed',len(lines),'loose',loose,'merges',merges)

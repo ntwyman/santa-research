@@ -6,7 +6,11 @@
 #include <cstdlib>
 
 #ifdef REENTRY
+#ifdef STRESS
+constexpr int D=2, E=14, largest=8191;
+#else
 constexpr int D=23, E=14, largest=8191;
+#endif
 #else
 constexpr int D=25, E=14, largest=19;
 #endif
@@ -134,11 +138,13 @@ struct DP {
                 if (t+1>E) { ++st.excess; return; }
                 Key opened=k;
                 if (x!=20 && slot(k,D-1)) {
-#if defined(REENTRY) && defined(PRESSURE)
+#if defined(REENTRY) && (defined(PRESSURE) || defined(MERGE))
                     // Relaxation only. Merge the two smallest old rooms.
                     ++st.merges;
                     int joined=slot(k,0)+slot(k,1);
+#ifndef STRESS
                     assert(joined<31);
+#endif
                     opened=insert_room(erase_at(erase_at(k,0),0),joined);
 #else
                     ++st.width; return;
@@ -296,7 +302,11 @@ int main(int argc,char **argv) {
         while(m--) {
             Input q; q.read(); DP d(q);
             while (d.i>=0) { d.step(); d.check(); }
-            cout<<d.minimum()<<" "<<d.st.width<<" "<<d.st.excess<<"\n";
+            cout<<d.minimum()<<" "<<d.st.width<<" "<<d.st.excess;
+#ifdef STRESS
+            cout<<" "<<d.st.merges;
+#endif
+            cout<<"\n";
         }
         return 0;
     }
@@ -323,7 +333,7 @@ int main(int argc,char **argv) {
             <<" "<<d.origin()
 #endif
             ;
-#ifdef PRESSURE
+#if defined(PRESSURE) || defined(MERGE)
         cout<<" "<<d.st.merges;
 #endif
         if (d.keep) cout<<" "<<d.ceiling<<" "<<d.cuts;

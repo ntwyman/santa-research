@@ -56,14 +56,17 @@ if __name__=='__main__':
     arg.add_argument('--control',action='store_true')
     arg.add_argument('--seed',action='store_true')
     arg.add_argument('--pairs',type=int)
+    arg.add_argument('--merge',action='store_true')
     a=arg.parse_args()
     if a.seed: FIELDS.append('origin')
     prefix='seed_' if a.seed else ''
     if a.pairs is not None: prefix=f'pairs{a.pairs}_'
+    if a.merge: FIELDS.append('merges')
     if 'KEEP' in os.environ:
         assert a.seed and a.band==0
         FIELDS.extend(['ceiling','cuts'])
         prefix='k'+os.environ['KEEP']+'_'
+        if a.merge: prefix='m'+prefix
         if 'PRICED' in os.environ: prefix='p'+prefix
         if 'GUARD' in os.environ: prefix+='g'+os.environ['GUARD']+'_'
     s,g=inputs(V14 if a.control else UB)
