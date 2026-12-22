@@ -45,6 +45,17 @@ remaining window gap is 11, about the boundary effect measured on exact windows 
 | 32768 | 1470 (5/3/0) | 1481 (8/0/0) | 1481 | 1469 | 1479 |
 | 98304 | 1471 (0/6/0) | **1510** (2/0/0) | — | — | — |
 
+### Last-30k window (UB partial 4,761 at a=270000; 3,213 at a=280000)
+
+| a | H=4 K=32768 | H=5 K=32768 | H=5 K=98304 |
+|---:|---:|---:|---:|
+| 280000 (last 20k) | 3096 (gap 117) | 3121 (92) | **3178 (35)** |
+| 270000 (last 30k) | 4573 (gap 188) | 4640 (121) | **4707 (54)** |
+
+At H=5, tripling K cuts the 30k-window gap from 121 to 54. If the full data behaved in proportion, which is a
+**conjecture**, H=5 at K=98,304 would bring the full gap from 1,579 to roughly 700, a gain of about 880. That would
+leave very little room for UB slack.
+
 ## Where the gap accrues (question 1)
 
 Profile of `G(a) = UB partial − engine partial` per 10k block. There were 0 violations at 300 checkpoints in both
@@ -81,8 +92,9 @@ canonical 100/1k/3k prefixes at (K,H) = (64,4), (512,4), (512,5). NSLOT=16 gives
 
 1. Accept the H=C=5 K=32768 bound after replay (i)–(iii). **Gap 2,214 → 1,579.**
 2. Next LB compute: **H=5 at K=98,304** on both engines, about 6.5–7 CPU-h each (B used 6,540 CPU-s at K=32768;
-   K-scaling is slightly superlinear). The 10k window gained +29 for 3× K at H=5 against +1 at H=4, which points to a
-   full-data gain of several hundred. That is a conjecture; it is not checked on full data.
+   K-scaling is slightly superlinear). The 10k window gained +29 for 3× K at H=5 against +1 at H=4. The 30k window gained +67
+   (gap 121 → 54), which points to a full-data gain of several hundred, about 880 if proportional. That is a
+   conjecture; it is not checked on full data.
 3. H=6 and more slots are not worth running at current K. Re-check them only if the path trace at H=5 and higher K
    shows exits or merges dominating again (at H=5, K=32768: 4 exits, 49 merges, 164 pools).
 4. Target UB work at blocks [60k,70k), [200k,210k), [40k,50k), [20k,30k).
