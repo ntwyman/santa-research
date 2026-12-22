@@ -23,6 +23,15 @@ def read(folder, name):
         return list(csv.DictReader(f))
 
 
+def compare():
+    def stable(folder, name):
+        return [{k:v for k, v in r.items() if k not in ("cpu_s", "wall_s")}
+                for r in read(folder, name)]
+    for name in ("controls", "control5", "shift1", "retry1", "aligned2", "shift2"):
+        assert stable(OUT, name) == stable(ROOT, name), name
+    print("All non-timing fields match the recorded rows")
+
+
 def check_row(r, s, groups, leaders, d, patches):
     a, b, lo, hi, old, new, gain, slack = (int(r[k]) for k in
         ("a", "b", "lo", "hi", "old", "new", "gain", "slack"))
@@ -125,5 +134,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--recorded", action="store_true", help="audit published rows without v14 patch files")
     parser.add_argument("--partial", action="store_true", help="allow prefixes of the two larger grids")
+    parser.add_argument("--compare", action="store_true", help="compare replay to published rows")
     args = parser.parse_args()
     audit(ROOT if args.recorded else OUT, args.partial)
+    if args.compare:
+        compare()

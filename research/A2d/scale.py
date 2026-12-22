@@ -57,6 +57,7 @@ def main():
     parser.add_argument("--engine",default="a2c",choices=("a2c","five"))
     parser.add_argument("--seconds",type=float,default=165)
     parser.add_argument("--start",type=int,default=0)
+    parser.add_argument("--stop",type=int,help="exclusive task index for replaying a prefix")
     parser.add_argument("--stride",type=int,default=1)
     parser.add_argument("--only",type=int,nargs="+")
     parser.add_argument("--label")
@@ -75,7 +76,7 @@ def main():
     if args.only is not None:
         tasks=[t for t in tasks if t[0] in args.only]
         assert len(tasks)==len(args.only)
-    tasks=tasks[args.start::args.stride]
+    tasks=tasks[args.start:args.stop:args.stride]
     d=args.rooms or (12 if width==1000 else 15)
     path=OUT/((args.label or args.phase)+".csv")
     done=[]

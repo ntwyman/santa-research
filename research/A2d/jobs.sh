@@ -13,6 +13,10 @@ case "$phase" in
   shift4) rows=76;;
   *) exit 2;;
 esac
+if [ -n "${3:-}" ]; then
+  [ "$3" -ge 1 ] && [ "$3" -le "$rows" ] || exit 2
+  rows=$3
+fi
 if [ "$phase" != shift1 ] && [ "$phase" != controls ]; then
   gate=controls
   if [ "${ENGINE:-a2c}" = five ]; then gate=control5; fi
@@ -31,7 +35,7 @@ if [ -f "$out/$phase.csv" ]; then before=$(wc -l < "$out/$phase.csv"); fi
 i=1
 while [ "$before" -le "$rows" ] && [ "$jobs" -gt 0 ]; do
   while [ -e "$out/$phase-$i.log" ]; do i=$((i+1)); done
-  sh research/A2d/run.sh "$phase-$i" "$phase" --seconds 145
+  sh research/A2d/run.sh "$phase-$i" "$phase" --seconds 145 --stop "$rows"
   after=$(wc -l < "$out/$phase.csv")
   [ "$after" -gt "$before" ] || exit 1
   before=$after
