@@ -167,3 +167,12 @@ is zero modulo five. Compute an optimistic future peak using the
 maximum possible J growth. Test tiny K against unrestricted optima
 before attempting this on all 300k items. A final J below −1 can give
 only a lower bound even if the minimum stored value is zero.
+
+The first 40k steps show J recovering despite repeated cuts, with
+spurious minima roughly 30 below J. The last 16k positions of the
+prior K=400k pass included the final surviving seed at 14625. Use
+K=20,000 on the paid layers until cut 16000, 200,000 below that and
+1,000,000 below 1173, preserving a separate copy of the frontier at
+16000. This limits artifacts near the last cuts where little distance
+remains for their effect to decay. The proof works for any sequence
+of K values. The clean class still has no cap.

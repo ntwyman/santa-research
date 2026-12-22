@@ -125,9 +125,14 @@ struct DP {
             Cost score=r.cost+q.extra[i][z/5];
             if (score<=second && paid(z,r.key)) prices.push_back(score);
         }
-        if (prices.size()>limit) {
-            nth_element(prices.begin(),prices.begin()+limit,prices.end());
-            second=prices[limit]-1;
+        size_t cap=limit;
+#ifdef TAIL
+        if (i<16000) cap=max(cap,size_t(200000));
+        if (i<1173) cap=max(cap,size_t(1000000));
+#endif
+        if (prices.size()>cap) {
+            nth_element(prices.begin(),prices.begin()+cap,prices.end());
+            second=prices[cap]-1;
             ++cuts;
         }
         for (int z=0;z<N;++z) {

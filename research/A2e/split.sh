@@ -11,6 +11,6 @@ while [ "$jobs" -gt 0 ]; do
         awk -F, 'NR>1 && ($7+$8)>0 {exit 1}' "$csv"
     fi
     while [ -e "$out/split$k-$i.log" ]; do i=$((i+1)); done
-    sh research/A2e/run.sh "split$k-$i" "sh research/A2e/relax.sh -DSPLIT -DPRESSURE && LIMIT=$k python research/A2e/split.py"
+    sh research/A2e/run.sh "split$k-$i" "sh research/A2e/relax.sh -DSPLIT -DPRESSURE -DTAIL && LIMIT=$k python research/A2e/split.py"
     jobs=$((jobs-1))
 done
