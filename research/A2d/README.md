@@ -2,6 +2,21 @@
 
 [Pre-test plan](plan.md) · [Results, CPU and reproduction](../../experiments/E-A2d/README.md)
 
+**Conditional local optimality on the listed grids.** Every shifted 1k
+window at its final limits and every 2k window in both orientations
+matched the accepted cost. No strict improvement was available in any
+of these scans. The independent checker confirmed the unchanged
+**10,245,623,436-minute UB**. Observed savings per CPU-minute were zero
+at both scales. No new candidate was emitted.
+
+The two zero-gain scales trigger the predeclared stop. The 4k grids
+and optional peak-centered trials were skipped. The result leaves open
+changes across more than two adjoining blocks, non-full repartitions
+of a full window, different permitted histories and exchanges involving
+frozen groups. It supplies no global lower bound. A different follow-up
+would allow spare capacity to move between the head and a distant full
+block while explicitly accounting for the cost of all changed maxima.
+
 ## What each window tests
 
 Sort the pinned [A2b plan](../../data/ub_a2b.json) by maximum original
