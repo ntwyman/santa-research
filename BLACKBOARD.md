@@ -12,7 +12,7 @@ x_t = B_t − ⌈S_t/W⌉ ≥ 0. Current UB−volume = 47,630; R7 claims 41,611 
 
 | ID | Statement / question | Owner | Reviewer | Status | Depends |
 |---|---|---|---|---|---|
-| H0 | Inherited R7 LB 10,245,617,457 is a valid global bound | santai (inherited) | A2 (adversarial), A1 (proof audit) | active: E001 replay reproduced; A2 adversarial: 0 overestimates in 5,832 comparisons over 648 certified optima (493 pooled, 98 merge, 196 aggregate-exit), negative controls caught; A1 author-audit: no soundness gap, consolidated invariant in research/A1/r7-audit.md; independent Gemini review G1 running | — |
+| H0 | Inherited R7 LB 10,245,617,457 is a valid global bound | santai (inherited) | A2 (adversarial), A1 (proof audit), G1 (Gemini) | **ACCEPTED** (D7) — G1 ACCEPT sound for all K≥1; earlier: E001 replay reproduced; A2 adversarial: 0 overestimates in 5,832 comparisons over 648 certified optima (493 pooled, 98 merge, 196 aggregate-exit), negative controls caught; A1 author-audit: no soundness gap, consolidated invariant in research/A1/r7-audit.md; independent Gemini review G1 running | — |
 | H1 | LP relaxation of set partitioning (columns = feasible groups, cost L+1+max) is strictly stronger than R7 on canonical prefixes; any dual-feasible π gives a checkable certificate LB=Σπ, since exact pricing over all columns is a knapsack per max index computable in O(nW) total | lead | A3 author, A2 review | **refuted** (A3, d997ee6): LP 928/115,118; LP+suffix cuts 939/115,200 < R7 941/115,237 on sample/1k | — |
 | H2 | R7 loss is dominated by pooling/aggregate fictitious states; a representation that keeps witness-compatibility (e.g. incomparable envelopes) closes a measurable part of the gap without state blow-up | santai r8–r11 | A1 | open | H0 |
 | H4 | Exact offset-preserving local re-optimisation over windows larger than santa's (≤28 groups), targeted by LB/excess diagnostics, can find v14 improvements (existence shown by F3 near 111k) by our own methods | lead | A2 | **supported** (A2b 004793f): six exactly re-optimised windows (≈1.4k indices, ~300 groups each, residual-slot limit D 9–15, excess limit E 2–4) save 3+4+6+16+8+3 = 40 → UB 10,245,623,436 | F3 |
@@ -41,6 +41,8 @@ x_t = B_t − ⌈S_t/W⌉ ≥ 0. Current UB−volume = 47,630; R7 claims 41,611 
 - D4 (2026-12-22, Nick approved): Antigravity (Gemini) may be used. Quota currently replaced by a fixed credit allotment → use sparingly, for third-family independent review of consequential claims (R7 proof, LP certificate), within the 3-specialist cap.
 - D5 (2026-12-22, Nick approved): R7 full runs at K=8192 on both engines; if gain ≥ 1,500, K=32768 runs (~1 CPU-hour each, parallel chunks allowed) without further approval.
 - D6 (lead): promote A2b plan as accepted UB (strict improvement, independently validated). v14 retained as previous.
+- D7 (lead): accept R7 LB 10,245,617,457 as project checkpoint. Basis: precise statement + 2 independent proof audits (A1 Claude, G1 Gemini; G1 part 1 committed 3a6372a before reading A1), adversarial testing (A2 Codex), 2 full replays. Not machine-proved. Accepted gap 5,979. Validity for every K ≥ 1 (≤100,000 per code guard) covers E003.
+- F12 (G1): A3b's nth_element-tie concern is unfounded (strict `cost < cut`); G1 part-1 proof also discharges H5 Claim W for σ ≥ 0. Code limits: K ≤ 100,000, H ≤ 5 (widen types beyond).
 
 ## Queue
 1. Finish E001 (R7 full replay, both engines). 2. A1/A2/A3 first-cycle assignments (see STATE.md). 3. H4 targeted exact window re-optimisation — launch when a specialist slot frees.
