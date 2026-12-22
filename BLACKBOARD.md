@@ -34,6 +34,8 @@ x_t = B_t − ⌈S_t/W⌉ ≥ 0. Current UB−volume = 47,630; R7 claims 41,611 
 - F10 (A1, hazard): an unsound DP variant passed "LB ≤ v14 at every checkpoint" while reporting fake gains — UB-consistency cannot detect unsound pruning; every DP change must pass `tools/oracle/` exact tests.
 - F11 (A2b): new verified UB 10,245,623,436 (= reference plan cost, but structurally distinct: shares 37,381 groups with reference vs v14's 37,535; 173 of 952 new groups coincide). Exact window neighbourhoods of ~300 groups beat santa's exhausted ≤36-group neighbourhoods. Tighter excess limits (E=2) missed gains.
 - F13 (A2c, a110a68): all 300 disjoint 1k-index windows (leader-grouped, ~200–250 groups, D=12/E=4, two at D=15) of the accepted UB are conditionally locally optimal; 4.24 CPU-min for the full grid. Positive control: fixed boundaries missed a 16-min v14 gain that shifted endpoints recover. Excess-peak ranking put 5/6 known targets in v14 top 16.
+- F14 (A1b, 9f9c8fd): on suffix windows m=500..2000, R7 K=32768 = exact floor (K=8192 loses 0/0/3/7); UB is exactly optimal on 5 consecutive freed sets covering the last ~4k items (conditional mode, 372 brute-force checks). Geometric fit of K-scaling (gain ×0.449 per 4×K) → conjecture: UB slack ≈1,260 (range 500–2,000), LB loss at K=32768 ≈950.
+- F15 (A1b, argument — needs review): cost-ranked trim already gives the pooled state the max achievable cost; no alternative ranking can raise it, so cost-to-go ranking cannot reduce pooling loss. Fix must reduce pooled capacity.
 
 ## Decisions
 - D1 (2026-12-22): Operator preflight confirmed by Nick (subscription, $0 API). Specialists launched via Paseo.
