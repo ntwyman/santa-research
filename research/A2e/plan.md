@@ -27,3 +27,18 @@ changed UB requires a complete independently validated partition.
 Log all trials including failures. Stop on diminishing information
 or before 28,800 CPU-seconds. Keep to three concurrent 2 GiB jobs or
 fewer, 300 seconds wall each.
+
+## Additional diagnostic after A=0
+
+A cheap band test can potentially yield an unconditional lower bound.
+Any strictly better path either respects the band or re-enters it for
+the **last** time at some i. In the latter case cost difference just
+before i was at least A+1. On the re-entry step the new excess e is
+strictly below the incumbent excess. Start a fictitious state just
+after this step with the same e and credit, price A+1 plus that step's
+relative charge, and a single slot large enough for all its live room.
+Try all such seeds. This forgets earlier history only once per path.
+The remaining suffix of the scan must stay within the band. If this
+relaxation is cheap, test whether it excludes gains at least as large
+as the remaining global gap. Stress-test the re-entry proof against
+tiny exact optima. Any global bound is provisional pending review.
