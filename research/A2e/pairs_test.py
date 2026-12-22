@@ -1,6 +1,10 @@
 """Independent exhaustive reservation search with no equality or dominance pruning."""
 import random
 from calibrate import trial
+import sys
+
+relax='--relax' in sys.argv
+cap=0 if relax else 2
 
 
 def brute(s,leaders,a,allowance):
@@ -20,7 +24,7 @@ def brute(s,leaders,a,allowance):
         options=[(s[i],credit,waste)]
         if s[i]==2:
             options=[(10,4,waste)]
-            if i<1173 or waste<2:
+            if i<1173 or waste<cap:
                 options.append((5,1,waste+1))
         for x,c,w in options:
             for j,r in enumerate(rooms):
@@ -43,5 +47,10 @@ for _ in range(250):
         slack-=s[i]
     b=rng.randint(0,8)
     actual,_=trial(s,leaders,a,len(s),b)
-    assert actual==brute(s,leaders,a,b)
+    if relax:
+        # Unlimited spending in the independent search. The relaxation
+        # may report no terminal state when the old plan violates the cap.
+        assert max(actual,0)>=brute(s,leaders,a,100000)
+    else:
+        assert actual==brute(s,leaders,a,b)
 print('250 offset and crossing exhaustive checks passed')

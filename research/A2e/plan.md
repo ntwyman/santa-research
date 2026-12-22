@@ -134,3 +134,17 @@ charges away) to exclude it, with a proof for the lookahead.
 Independently test unrestricted optimality of the 1173-item head by
 last re-entry at increasing ceilings. If both succeed, a strict gain
 must cross index 1173, even if both sides change and group counts vary.
+
+## After the pause
+
+The original head minimum matched its price in the unrestricted return
+test at 24. Together with the suffix and extra-group results, every
+strict improvement would have to cross the cut. Test that interaction
+directly. Start from the empty suffix and allow crossing, arbitrary
+group count and all head choices, but use only five-two packets before
+cut 1173. Re-entry on that side must have zero pair waste. This covers
+all partitions whose groups led at or above 1173 are full. If the
+result is zero, a crossing and distant waste are both necessary.
+Compare on small offset inputs with independently enumerated
+reservations. Use the position-dependent price calculation and retain
+counts of every synthetic merge and any unrepresented transition.

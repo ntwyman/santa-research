@@ -181,6 +181,11 @@ struct DP {
             for (int cr=0; cr<=4; ++cr) {
                 int total=100*e+q.slack[i]-2*cr;
                 if (total<0) continue;
+#ifdef PAIRS
+                // At an early return keep only possible residues of pair waste.
+                // Physical early waste is at most PAIRS < 5, hence exact here.
+                if (i+q.first-4>=1173 && total%5>PAIRS) continue;
+#endif
 #ifdef FULL
                 if (total%5) continue; // no pair waste, credit fixed modulo 5
 #endif
