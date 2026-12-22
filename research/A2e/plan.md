@@ -103,3 +103,15 @@ neither their location nor a final fill is prescribed. The prior
 waste w modulo five at each uncovered two equals current suffix
 slack modulo five. As long as w ≤ 2 this uniquely identifies w.
 Test on tiny independent reservation enumeration before a full pass.
+
+At the fixed 40 ceiling, returns near index 202599 grant fictitious
+credit that remains available even 20k indices later. Test whether
+raising the ceiling *before* high-pressure stretches removes those
+returns. In ascending local order let p[0]=0 and
+p[i+1]=max(0,p[i]+4*b[i]-1), using only incumbent excess b. Set C[0]=0
+and C[i]=max(36,min(80,18+floor(p[i]/5))) for i>0. This grants extra
+margin ahead of runs averaging more than 0.25 excess. C can rise by
+at most one in scan order, so e=b is also eligible for a seed. Use the
+exact future ceilings in the volume lookahead. Recheck the construction
+against full offset optima. Prioritize this test if the constant-return
+pilot slows under accumulated fictitious credit.

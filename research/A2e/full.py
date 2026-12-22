@@ -53,4 +53,6 @@ if __name__=='__main__':
         assert sum(s[a:])==100*len(tail)
         os.environ['OFFSET']=str(a)
         if seed: FIELDS.append('origin')
-        solve(('bound_' if seed else '')+'full_'+sys.argv[1],s[a:],tail,int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]))
+        prefix='bound_' if seed else ''
+        if '--pressure' in sys.argv: prefix='pressure_'
+        solve(prefix+'full_'+sys.argv[1],s[a:],tail,int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]))

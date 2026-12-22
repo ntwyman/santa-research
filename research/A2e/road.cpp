@@ -20,6 +20,9 @@ struct Input {
     int n, band, first=4;
     vector<int> c, rise, ub, slack;
     vector<H> after;
+#ifdef PRESSURE
+    vector<int> bound;
+#endif
     void read() {
         cin>>n>>band;
         if (getenv("OFFSET")) first+=stoi(getenv("OFFSET"));
@@ -44,6 +47,15 @@ struct Input {
         // Lower bound on the peak of future relative charges: opening
         // only when required by volume. A terminal margin of band sets
         // a separate final price limit of zero relative to the UB.
+#ifdef PRESSURE
+        bound.assign(n+1,0);
+        int pressure=0;
+        for (int i=0;i<n;++i) {
+            pressure=max(0,pressure+4*ub[i]-1);
+            bound[i+1]=max(band,min(80,18+pressure/5));
+            assert(bound[i]<=bound[i+1]+1);
+        }
+#endif
         after.resize(n);
         after[0].fill(band);
 #ifdef FULL
@@ -53,7 +65,11 @@ struct Input {
         for (int i=1; i<n; ++i)
             for (int j=0; j<=E+1; ++j) {
                 int t=max(0,j-rise[i-1]);
-                after[i][j]=max(Cost(0),after[i-1][t]+Cost(t-ub[i-1])*(i==1?first:1));
+                Cost now=0;
+#ifdef PRESSURE
+                now=band-bound[i];
+#endif
+                after[i][j]=max(now,after[i-1][t]+Cost(t-ub[i-1])*(i==1?first:1));
             }
     }
 };
@@ -134,9 +150,16 @@ struct DP {
 #ifdef REENTRY
         // Cover the final transition from relative cost > band to <= band.
         // All earlier history is forgotten. e is the AFTER-step excess.
-        assert(q.ub[i]<=E+1);
-        for (int e=0; e<q.ub[i]; ++e) {
-            Cost v=ceiling+1+Cost(e-q.ub[i])*w;
+        int stop=q.ub[i];
+        Cost priorLimit=ceiling;
+#ifdef PRESSURE
+        assert(!keep);
+        priorLimit=q.bound[i+1];
+        if (q.bound[i]>priorLimit) ++stop;
+#endif
+        assert(stop<=E+1);
+        for (int e=0; e<stop; ++e) {
+            Cost v=priorLimit+1+Cost(e-q.ub[i])*w;
             if (v+q.after[i][e]>ceiling) continue;
             for (int cr=0; cr<=4; ++cr) {
                 int total=100*e+q.slack[i]-2*cr;
