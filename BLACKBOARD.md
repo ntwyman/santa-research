@@ -1,0 +1,28 @@
+# Blackboard
+
+Hypotheses, findings, decisions and queue. IDs are stable. Status: open / active / supported / refuted / retired.
+Author ≠ sole reviewer. Global claims need a theorem + independent review + full replay (start_here.md §5).
+
+## Framing (lead, from start_here.md §2)
+
+F(P) = L·B_0 + Σ_t B_t with B_t = #groups with max ≥ t; B_t ≥ ⌈S_t/W⌉. Excess over volume LB = (L+1)·x_0 + Σ_{t≥1} x_t,
+x_t = B_t − ⌈S_t/W⌉ ≥ 0. Current UB−volume = 47,630; R7 claims 41,611 of it is forced; 6,019 open.
+
+## Hypotheses
+
+| ID | Statement / question | Owner | Reviewer | Status | Depends |
+|---|---|---|---|---|---|
+| H0 | Inherited R7 LB 10,245,617,457 is a valid global bound | santai (inherited) | A2 (adversarial), A1 (proof audit) | active: replay E001 running | — |
+| H1 | LP relaxation of set partitioning (columns = feasible groups, cost L+1+max) is strictly stronger than R7 on canonical prefixes; any dual-feasible π gives a checkable certificate LB=Σπ, since exact pricing over all columns is a knapsack per max index computable in O(nW) total | lead | A3 author, A2 review | open | — |
+| H2 | R7 loss is dominated by pooling/aggregate fictitious states; a representation that keeps witness-compatibility (e.g. incomparable envelopes) closes a measurable part of the gap without state blow-up | santai r8–r11 | A1 | open | H0 |
+| H3 | Boundary decomposition: exists a provable contraction/charging rule that lets exact local bounds on blocks be summed into a global bound despite crossing groups | lead | A1 | open | — |
+
+## Findings
+- F1 (lead, 2026-12-22): canonical data and v14 hashes match charter; independent checker `validation/check.py` (no shared code) gives v14 = 10,245,623,476, 68,247 groups, volume LB 10,245,575,846. Reproduced.
+
+## Decisions
+- D1 (2026-12-22): Operator preflight confirmed by Nick (subscription, $0 API). Specialists launched via Paseo.
+- D2: Computation runs in `compute/run.sh` Docker sandbox. Old controller git-publication unit tests excluded from R7 replay (need git; not scientific).
+
+## Queue
+1. Finish E001 (R7 full replay, both engines). 2. A1/A2/A3 first-cycle assignments (see STATE.md).

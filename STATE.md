@@ -1,0 +1,33 @@
+# STATE — santa-research checkpoint
+
+Last update: 2026-12-22 (lead, cycle 1 start)
+
+## Checkpoint
+| Quantity | Value | Evidence level |
+|---|---:|---|
+| Data | `data/santas_list_capacities.json` sha256 1cd1b759…778f, n=300,000, Σc=6,824,638, W=100, L=3 | verified (hash + independent checker) |
+| UB (v14) | **10,245,623,476** (68,247 groups), `data/santa_v14.json` sha256 92bcaac9…6a25 | **verified** by independent `validation/check.py` and inherited `check_v14` |
+| Volume LB | 10,245,575,846 | verified (independent) |
+| R7 reservation LB | 10,245,617,457 | inherited; replay E001 in progress; proof audit pending (A1, A2). NOT yet accepted |
+| Accepted LB | 10,245,575,846 (volume) | — |
+| Gap (accepted) | 47,630 | — |
+| Gap (if R7 accepted) | 6,019 | — |
+
+## Active assignments (cycle 1, started 2026-12-22)
+See `assignments/`. Agent IDs recorded below when launched.
+
+| ID | Role | Model | Branch / worktree | Agent id | Status |
+|---|---|---|---|---|---|
+| A1 | Theory / fresh eyes | claude-fable-5-2 | a1-theory | — | launching |
+| A2 | Adversarial exact / review | codex gpt-6.3-astra | a2-adversarial | — | launching |
+| A3 | Set-partitioning LP / dual cert | claude-opus-5-5 | a3-lp | — | launching |
+
+## Budget (provisional, start_here.md §6)
+≤3 concurrent specialists; per run ≤5 min wall, 2 CPU, 4 GiB; cycle target ≤30 CPU-min solver work.
+Lead spend so far: E001 R7 replay ≈ 7–8 CPU-min (2 full single-thread runs + prefixes).
+
+## Next action
+Collect E001; collect A1–A3; route strongest claim to independent review; brief Nick.
+
+## Recovery
+Reconcile `git worktree list`, branches a1/a2/a3, and Paseo `list_agents` against the table above; collect results from branches before relaunching anything.
