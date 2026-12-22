@@ -1,4 +1,4 @@
-# A1 — Theory / fresh eyes  (Claude Fable 5.2)
+# A1 — Theory / fresh eyes  (Claude Opus 5.5; Fable 5.2 unavailable — usage credits)
 
 Branch `a1-theory`. Budget: model time ~60–90 min; ≤ 8 CPU-min container compute.
 
