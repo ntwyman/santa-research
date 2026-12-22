@@ -20,7 +20,7 @@ See `assignments/`. Lead agent 10416c47-5707-491d-a5fe-0a3cc27dfb84 (workspace w
 | ID | Role | Model | Branch / worktree | Agent id | Status |
 |---|---|---|---|---|---|
 | A1 | Theory / fresh eyes | claude-opus-5-5 (Fable 5.2 failed: out of usage credits, 14:04; switched, no artifacts lost) | a1-theory (wks_77ef784db24f2547, ~/.paseo/worktrees/1sbbnlel/a1-theory) | a298963f-0ddb-4878-ae4c-d1269ad22a41 | running |
-| A2 | Adversarial exact / review | codex gpt-6.3-astra | a2-adversarial (wks_85049b50de5e95e9) | 127ad075-6872-4061-bf0e-8753bdb80e05 | running |
+| A2 | Adversarial exact / review | codex gpt-6.3-astra | a2-adversarial → a2b-window (wks_85049b50de5e95e9) | 127ad075-6872-4061-bf0e-8753bdb80e05 | A2 done+merged (9e8200a, 47 CPU-s); now A2b H4 window reopt |
 | A3 | Set-partitioning LP / dual cert | claude-opus-5-5 | a3-lp (wks_42b5dba449077541) | 9c16a52d-af94-4250-8953-7a4375f7d7fb | running |
 
 ## Budget (provisional, start_here.md §6)
