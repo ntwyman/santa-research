@@ -1,0 +1,10 @@
+controls 6 {'gain': 6} cpu_s 124.298980 mean 20.7165 median 14.9407 max 63.7078 disjoint savings 40 per CPU-min 19.308284
+control5 6 {'gain': 6} cpu_s 63.224297 mean 10.5374 median 5.6776 max 38.4882 disjoint savings 40 per CPU-min 37.960090
+shift1 301 {'tie': 299, 'fallback': 2} cpu_s 236.530137 mean 0.7858 median 0.1888 max 36.8708 disjoint savings 0 per CPU-min 0.000000
+retry1 2 {'tie': 2} cpu_s 11.727546 mean 5.8638 median 5.8638 max 11.2411 disjoint savings 0 per CPU-min 0.000000
+aligned2 150 {'tie': 150} cpu_s 1003.694323 mean 6.6913 median 1.2393 max 92.2665 disjoint savings 0 per CPU-min 0.000000
+shift2 151 {'tie': 151} cpu_s 769.578360 mean 5.0965 median 1.4407 max 154.6695 disjoint savings 0 per CPU-min 0.000000
+1000 303 {'tie': 301, 'fallback': 2} cpu_s 248.257683 mean 0.8193 median 0.1888 max 36.8708 disjoint savings 0 per CPU-min 0.000000
+2000 301 {'tie': 301} cpu_s 1773.272683 mean 5.8913 median 1.3220 max 154.6695 disjoint savings 0 per CPU-min 0.000000
+complete saving 0 cost 10245623436
+All non-timing fields match the recorded rows
