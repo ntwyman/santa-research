@@ -33,6 +33,7 @@ x_t = B_t − ⌈S_t/W⌉ ≥ 0. Current UB−volume = 47,630; R7 claims 41,611 
 - F9 (A1): three sound trim refinements falsified at K=2048 (Pareto cost/waste pools +0/+3; dominance filtering +0; graded coarsening +1 at 2× CPU). Loss is the single defragmented pooled state at the cut.
 - F10 (A1, hazard): an unsound DP variant passed "LB ≤ v14 at every checkpoint" while reporting fake gains — UB-consistency cannot detect unsound pruning; every DP change must pass `tools/oracle/` exact tests.
 - F11 (A2b): new verified UB 10,245,623,436 (= reference plan cost, but structurally distinct: shares 37,381 groups with reference vs v14's 37,535; 173 of 952 new groups coincide). Exact window neighbourhoods of ~300 groups beat santa's exhausted ≤36-group neighbourhoods. Tighter excess limits (E=2) missed gains.
+- F13 (A2c, a110a68): all 300 disjoint 1k-index windows (leader-grouped, ~200–250 groups, D=12/E=4, two at D=15) of the accepted UB are conditionally locally optimal; 4.24 CPU-min for the full grid. Positive control: fixed boundaries missed a 16-min v14 gain that shifted endpoints recover. Excess-peak ranking put 5/6 known targets in v14 top 16.
 
 ## Decisions
 - D1 (2026-12-22): Operator preflight confirmed by Nick (subscription, $0 API). Specialists launched via Paseo.
