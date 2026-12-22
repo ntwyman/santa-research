@@ -87,6 +87,20 @@ or dominance choice can be made first because a no-more-expensive
 continuation still exists. The zero-drop check then applies to every
 remaining transition required by the argument.
 
+When there are width omissions the physical comparison is still valid
+for reservation paths with at most D live positive rooms and e ≤ E at
+every step. In the exact-room exchange, take the residual of the old
+destination after placing x and add it to the residual of the exact
+room. The one remaining room has exactly that sum at every future
+step. It is live only if at least one of the two would have been live.
+If x would have opened a group, open it later only when the first
+remaining item assigned to either place arrives. Until then both the
+count and number of live rooms can only be smaller. The same sum
+argument holds when using a dominating key. Neither replacement raises
+e. Include the incumbent as an available fallback in such restricted
+comparisons. There is no assertion that arbitrary groupings convert
+within these two caps.
+
 ### Lower estimate of unavoidable price
 
 For excess e after i the next excess is at least
@@ -150,7 +164,9 @@ counting ties. For the hard cutoff set C_i=p−1, keeping only scores
 strictly below p. Otherwise keep the previous ceiling. All generated
 scores passed the earlier test so C_i ≤ C_{i+1}. Removing a tied price
 class in full ensures every deleted score is strictly above the new
-ceiling. With no cutoff the ceiling stays zero.
+ceiling. With no cutoff the ceiling stays zero. In the diagnostic PRICED
+variant the rank is taken among undominated states. The same
+score cutoff then applies to all keys. This can retain more than K.
 
 An optional variant keeps C_i=min(C_{i+1},p−1+G) with G≥0.
 Pool states of scores p through C_i separately at each e and credit.
@@ -182,8 +198,12 @@ The actual b_i on U never exceeds four, so room at re-entry is at
 most 79 and no additional large slot can arise in that pilot. Every
 charge uses signed 64-bit integers. Even the sum of the maximum
 possible single-step group counts over 300,003 units of distance is
-below 10^11 for a physical plan. The relaxation only adds unit-sized
-ceiling decreases and charges from bounded excess levels per step.
+below 10^11 for a physical plan. For adaptive cutoffs a new score is
+at least the previous minimum of prices and ceilings less the
+incumbent charge on the step. A cutoff can subtract one more. Seeds
+start one above an earlier ceiling before applying the step charge.
+This bounds the total possible downward movement by the sum of
+incumbent charges plus the number of steps.
 The code uses a separate infinity sentinel far above finite prices.
 
 Runs store the entire frontier, ceiling and step number between
@@ -237,7 +257,7 @@ ceilings. The last-return proof needs no other monotonicity assumption.
 A zero minimum excludes strict improvements without imposing any
 spending limit, subject to the fixed head and full suffix count.
 
-Only the pressure relaxation handles a saturated slot array by merging
+The PRESSURE and MERGE relaxations handle a saturated slot array by merging
 the two smallest old slots before inserting a new residual. The sum
 can accept all contents of the two sets without affecting future credit.
 The width is 23 and total room at most 299 units, so this sum is at
@@ -300,3 +320,102 @@ minimum −1102. Fewer than the old 67,978 suffix groups are impossible
 by volume. This argument does not add two independent local bounds.
 It excludes a specific kind of improving history using the whole-road
 frontier and an exact charge for every lower cut.
+
+The larger K=400,000 output supplies a second version with more margin.
+Use j=1502, ceiling −293 and minimum −333. Replace 39 by 43, the excess
+sum over [1173,1502). Thus d on [1173,1502] would be at most −1134.
+The projection below 1173 is unchanged. The contradiction now compares
+−1134 with −333. Both recorded minima at j are strictly below the
+ceiling plus one, so they are the actual minima of those frontiers.
+
+## Two necessary features of a strict improvement
+
+The separate standalone head [0,1173) has cost 154,103 in U. Use the
+physical peak test with A=24, last returns with old ceiling 24, and
+terminal target zero. All group counts are allowed. For a better plan
+that exits the band, take the last return to price at most 24. From
+there the price stays at most 24 and ends strictly negative. The
+terminal margin in the peak test is therefore safe. The computed
+minimum is zero with no omissions. The head cannot improve by itself.
+
+The suffix costs 10,245,469,333 at its original offset. The full-count
+pressure result and extra-group argument exclude any smaller price
+for that suffix by itself. If no group crosses a, the two costs add,
+even if both parts change arbitrarily. Hence any cheaper plan must have
+a group with members on both sides of 1173.
+
+For a different necessary condition, use PRESSURE with A=36 on all
+300,000 items. Allow any group count, crossings and head choices,
+but permit no pair purchases at i≥1173. In this region w=0.
+Keep all and only nonnegative multiples of five for the available
+room in a return seed there. Below 1173 either reservation is possible,
+and w may be positive. Use the general floor formula there. No group
+is frozen. Use h_0(e)=A for all e. The result is zero with no omissions,
+so a better plan cannot admit this reservation conversion.
+
+Specifically, a group with t twos can use packets of five only when
+its capacity after ordinary items is at least 10 ceil(t/5). This
+condition is also sufficient, allowing unused credit. If it fails,
+write t=5q+r with 0≤r<5. The capacity after ordinary items is a
+multiple of five and at least 2t. Thus r=1 or 2 and that capacity is
+exactly 10q+5. The group has real load 95+2r, either 97 or 99.
+If no group led at or above 1173 has such a load, assign only
+ten-unit packets to those groups and the usual reservations to the
+others. In the reassignment by descending old maxima, the ten-unit
+packets can cover all twos with index at least 1173. No pair can be
+needed there. This proves that some high group in any cheaper plan
+has load 97 or 99. It need not be the crossing group.
+
+## Two ceilings for unrestricted pair purchases
+
+SPLIT applies the pressure test on the entire road, with all excesses
+allowed at the end. The clean class has w=0. The paid class has w>0.
+Both physical and relaxed paths can change class only from clean to
+paid. Exact fill and the dominance test preserve the waste at a step.
+The two-smallest merge preserves the sum of rooms. The key and the
+layer (e,c) determine w by the slack identity, even in a synthetic
+state. There is no pooling across waste classes.
+
+Use the pressure ceiling C for clean states. Paid states have ceiling
+J_i ≤ C_i. Start with J_n=C_n. Let g_i be 1 at indices divisible by
+8 and 0 elsewhere. The provisional J_i is min(C_i,J_{i+1}+g_i).
+The final J_i can be lower. In particular J_0≤0. The pressure peak
+test with h works for both classes since C is the larger ceiling at
+every cut.
+
+Generate returns for clean paths at price C_{i+1}+1 plus the charge,
+with 100e+s_i−2c nonnegative and divisible by five. A paid return
+may have a clean or paid predecessor. Use the lower predecessor
+ceiling J_{i+1}, giving price J_{i+1}+1 plus the charge. The total
+T=100e+s_i−2c must be positive. A single slot of floor((T−1)/5) is
+at least the real room and leaves waste in [1,5]. When T is a
+positive multiple of five both types of seed matter. For either
+class it suffices to try e<b_i and, when C can rise or g_i=1, e=b_i.
+Each relevant ceiling can rise by at most one. This includes a real
+return from outside C to inside J.
+
+For paid states the projected excess on the next step can be raised
+by one when it would be zero with zero volume slack. Define
+
+    f_0(e) = 0
+    t = max(e−r_{i−1}, 1 if s_{i−1}=0 else 0)
+    f_i(e) = max(0, u_{i−1}(t−b_{i−1}) − g_{i−1} + f_{i−1}(t)).
+
+At any future cut, excess is at least the projection by induction
+and J has increased by at most the intervening sum of g. Thus a paid
+state with d+f_i(e)>J_i cannot stay inside all later ceilings.
+If more than K paid states pass at the provisional J_i, set J_i one
+below the (K+1)-st smallest passing score d+f_i(e). Keep exactly the
+paid states at or below this threshold. Leave clean states alone.
+
+Fix the resulting ceilings. If a physical price ends outside its
+class ceiling, it is at least J_0+1. Otherwise its last return to
+the relevant class ceiling (or the empty start) has a representative
+that can follow the rest of the reservation decisions at no higher
+price in the same classes. A seed may reduce the positive waste but
+never to zero. All later choices stay available. Neither test can
+prune the last such representative. Hence the smaller of J_0+1 and
+the stored terminal minimum is a lower bound on the optimum difference.
+This uses the full sequence of chosen ceilings, without any assumption
+that J is monotone. As for the single-ceiling tests, require zero
+unrepresented width and excess transitions.
