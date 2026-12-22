@@ -20,7 +20,7 @@ See `assignments/`. Lead agent 10416c47-5707-491d-a5fe-0a3cc27dfb84 (workspace w
 
 | ID | Role | Model | Branch / worktree | Agent id | Status |
 |---|---|---|---|---|---|
-| A1 | Theory / fresh eyes | claude-opus-5-5 (Fable 5.2 failed: out of usage credits, 14:04; switched, no artifacts lost) | a1-theory (wks_77ef784db24f2547, ~/.paseo/worktrees/1sbbnlel/a1-theory) | a298963f-0ddb-4878-ae4c-d1269ad22a41 | A1 done+merged (afad59c, 6.5 CPU-min): audit no gap (author-only); H6 K-scaling proposed (confirmed E003). A1b done+merged (f3bc48a, ~34 CPU-min): LB at K=32768 exact on end windows; est. UB slack ≈1,260 (conj.). Now A1c H7 state selection (branch a1c-selection), running |
+| A1 | Theory / fresh eyes | claude-opus-5-5 (Fable 5.2 failed: out of usage credits, 14:04; switched, no artifacts lost) | a1-theory (wks_77ef784db24f2547, ~/.paseo/worktrees/1sbbnlel/a1-theory) | a298963f-0ddb-4878-ae4c-d1269ad22a41 | A1 done+merged (afad59c, 6.5 CPU-min): audit no gap (author-only); H6 K-scaling proposed (confirmed E003). A1b done+merged (f3bc48a, ~34 CPU-min): LB at K=32768 exact on end windows; est. UB slack ≈1,260 (conj.). A1c done+merged (H7 negative, ~4 CPU-min). Idle |
 | A2 | Adversarial exact / review | codex gpt-6.3-astra | a2-adversarial → a2b-window (wks_85049b50de5e95e9) | 127ad075-6872-4061-bf0e-8753bdb80e05 | A2 done+merged (9e8200a, 47 CPU-s); A2b done+merged (d29e8d9, 8.0 CPU-min): **new UB −40**. A2c merged (no gain, F13). A2d scale test (branch a2d-scale @ 6539e27) paused 16:15–18:32 (Codex usage limit); A2d done+merged (no gain at 1k-shifted/2k, 37.2 CPU-min). Idle |
 | A3 | Set-partitioning LP / dual cert | claude-opus-5-5 | a3-lp → a3b-hybrid (wks_42b5dba449077541) | 9c16a52d-af94-4250-8953-7a4375f7d7fb | A3 done+merged (0bab25d, 6.8 CPU-min; H1 refuted); A3b done+merged (fa45211, 1.9 CPU-min; H5 parked). Idle, released |
 | G1 | Independent R7 proof review | antigravity gemini-4-neon (fixed credits) | g1-review (wks_e65521ff6e52d340) | 5e89cade-3366-42fb-9efd-5c9a78cbaccb | done+merged: ACCEPT all K. Closed |
@@ -31,7 +31,7 @@ See `assignments/`. Lead agent 10416c47-5707-491d-a5fe-0a3cc27dfb84 (workspace w
 Spend so far (measured): lead 6.3, A2 0.8, A3 6.8, A3b 1.9, A1 6.5, A2b 8.0 = 30.3 CPU-min (cycle target reached). Owner-approved extension D5: R7 K=8192 both engines E003 done (34.7 CPU-min, gain 2,598); E004 K=32768 both engines running (est. 60–80 CPU-min each). Remaining allocations: A2b ≤12, A3b ≤5, A1 ≤8 → may reach ~39; will report if exceeded 30.
 
 ## Cycle 2 (from 2026-12-22, D9: 4 CPU-h)
-Used: A2c 5.6 + A2d 37.2 + A1b ~34 + G2 <1 ≈ 77 CPU-min of 240. E004 under D5, E005 under D10.
+Used: A2c 5.6 + A2d 37.2 + A1b ~34 + G2 <1 + A1c 4 ≈ 81 CPU-min of 240. E004 under D5, E005 under D10.
 
 E005 (D10): R7 K=98,304 both engines started 2026-12-22 ~16:40 UTC, ~3–4 h wall.
 
