@@ -21,11 +21,11 @@ See `assignments/`. Lead agent 10416c47-5707-491d-a5fe-0a3cc27dfb84 (workspace w
 |---|---|---|---|---|---|
 | A1 | Theory / fresh eyes | claude-opus-5-5 (Fable 5.2 failed: out of usage credits, 14:04; switched, no artifacts lost) | a1-theory (wks_77ef784db24f2547, ~/.paseo/worktrees/1sbbnlel/a1-theory) | a298963f-0ddb-4878-ae4c-d1269ad22a41 | running |
 | A2 | Adversarial exact / review | codex gpt-6.3-astra | a2-adversarial → a2b-window (wks_85049b50de5e95e9) | 127ad075-6872-4061-bf0e-8753bdb80e05 | A2 done+merged (9e8200a, 47 CPU-s); now A2b H4 window reopt |
-| A3 | Set-partitioning LP / dual cert | claude-opus-5-5 | a3-lp (wks_42b5dba449077541) | 9c16a52d-af94-4250-8953-7a4375f7d7fb | running |
+| A3 | Set-partitioning LP / dual cert | claude-opus-5-5 | a3-lp → a3b-hybrid (wks_42b5dba449077541) | 9c16a52d-af94-4250-8953-7a4375f7d7fb | A3 done+merged (0bab25d, 6.8 CPU-min; H1 refuted); now A3b H5 hybrid test |
 
 ## Budget (provisional, start_here.md §6)
 ≤3 concurrent specialists; per run ≤5 min wall, 2 CPU, 4 GiB; cycle target ≤30 CPU-min solver work.
-Lead spend so far: E001 R7 replay 6.3 CPU-min measured.
+Spend so far (measured): lead 6.3, A2 0.8, A3 6.8 = 13.9 CPU-min. Remaining allocations: A2b ≤12, A3b ≤5, A1 ≤8 → may reach ~39; will report if exceeded 30.
 
 ## Next action
 Collect E001; collect A1–A3; route strongest claim to independent review; brief Nick.
