@@ -60,6 +60,7 @@ struct DP {
     Cost ceiling;
     size_t keep=0;
     int guard=0;
+    bool priced=false;
     uint64_t cuts=0;
     vector<Cost> prices;
     explicit DP(const Input &a):q(a),cur(N),next(N),i(q.n-1),ceiling(q.band) {
@@ -68,6 +69,7 @@ struct DP {
         if (getenv("KEEP")) {
             keep=stoul(getenv("KEEP"));
             assert(keep>0 && q.band==0);
+            priced=getenv("PRICED")!=nullptr;
             if (getenv("GUARD")) guard=stoi(getenv("GUARD"));
             assert(0<=guard && guard<=10000);
         }
@@ -136,7 +138,10 @@ struct DP {
             if (total>keep) {
                 prices.clear();
                 for (int z=0;z<N;++z) for (auto &r:cur[z].rows)
-                    prices.push_back(r.cost+q.after[i][z/5]);
+                    if (!priced || !dominated(cur[z],r))
+                        prices.push_back(r.cost+q.after[i][z/5]);
+            }
+            if (total>keep && prices.size()>keep) {
                 nth_element(prices.begin(),prices.begin()+keep,prices.end());
                 assert(prices[keep]<=ceiling);
                 Cost inner=prices[keep]-1;

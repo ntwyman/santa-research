@@ -62,6 +62,7 @@ if __name__=='__main__':
         assert a.seed and a.band==0
         FIELDS.extend(['ceiling','cuts'])
         prefix='k'+os.environ['KEEP']+'_'
+        if 'PRICED' in os.environ: prefix='p'+prefix
         if 'GUARD' in os.environ: prefix+='g'+os.environ['GUARD']+'_'
     s,g=inputs(V14 if a.control else UB)
     if a.control:

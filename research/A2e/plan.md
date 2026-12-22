@@ -67,3 +67,9 @@ before. This preserves information from the previous frontier near
 the cutoff without discarding any path that stays inside the ceiling.
 Require zero unrepresented D/E overflows. Test K=1,8 first; compare
 full data to K=2,000 hard clipping and scale up only if promising.
+
+Test pricing the K cutoff after the same dominance lookup as expansion.
+Only the chosen ceiling changes. Retain all keys under it and recheck
+dominance at actual expansion. This avoids paying for dominated states
+when setting K. Compare the ceiling after the first 50k positions at
+K=50,000 and CPU before committing to a full pass.
