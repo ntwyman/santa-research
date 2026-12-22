@@ -1,12 +1,13 @@
 // Full windows. Charge excess over the volume profile of size-10 packets.
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cstdint>
 #include <iostream>
 #include <limits>
 #include <vector>
 using namespace std;
-using Key = uint64_t;
+using Key = __uint128_t;
 using Cost = int64_t;
 constexpr Cost INF = numeric_limits<Cost>::max() / 4;
 
@@ -34,7 +35,7 @@ struct Layer {
         rows.clear();
     }
     int locate(Key k) const {
-        uint64_t t=k*0x9e3779b97f4a7c15ULL;
+        uint64_t t=(uint64_t(k)^uint64_t(k>>64))*0x9e3779b97f4a7c15ULL;
         size_t h=(t^(t>>32)) & (table.size()-1);
         while (table[h]!=-1 && rows[table[h]].key!=k) h=(h+1)&(table.size()-1);
         return h;
@@ -62,10 +63,79 @@ struct Layer {
     }
 };
 
+// A coarser state can take all future contents assigned to the two merged
+// slots and opens no more groups. Strictly fewer slots makes this acyclic.
+bool dominated(const Layer &layer, const State &r) {
+    int prior=0;
+    for (int a=0; slot(r.key,a+1); ++a) {
+        int x=slot(r.key,a);
+        if (x==prior) continue;
+        prior=x;
+        Key reduced=erase_at(r.key,a);
+        int prev=0;
+        for (int b=a; slot(reduced,b); ++b) {
+            int y=slot(reduced,b);
+            if (x+y>19) break;
+            if (y==prev) continue;
+            prev=y;
+            Key merged=insert_room(erase_at(reduced,b),x+y);
+            int h=layer.table[layer.locate(merged)];
+            if (h!=-1 && layer.rows[h].cost<=r.cost) return true;
+        }
+    }
+    return false;
+}
+
+// Cost-to-go relaxation: retain physical states at e=0. At positive
+// excess forget room locations. Allow return to one coalesced slot on
+// any eligible rise. The table at level e>=1 covers all excesses >=e.
+struct Future {
+    const vector<int> &pos, &need, &rises, &slack;
+    vector<array<Cost,7>> floor;
+    vector<Layer> memo;
+    Cost tight(int i, Key k) {
+        if (i==(int)need.size()) return 0;
+        Layer &cache=memo[i];
+        int h=cache.table[cache.locate(k)];
+        if (h!=-1) return cache.rows[h].cost;
+        int x=need[i];
+        Cost best=INF;
+        if (rises[i]) best=tight(i+1,insert_room(k,20-x));
+        else {
+            best=pos[i]-pos[i+1]+floor[i+1][1];
+            for (int j=0,last=0; slot(k,j); ++j) {
+                int y=slot(k,j);
+                if (y<x || y==last) continue;
+                last=y;
+                best=min(best,tight(i+1,insert_room(erase_at(k,j),y-x)));
+            }
+        }
+        cache.put(k,best,0,0);
+        return best;
+    }
+    void init(int n) {
+        floor.resize(n+1);
+        memo.resize(n);
+        floor[n].fill(INF);
+        floor[n][0]=0;
+        for (int i=n-1; i>=0; --i) {
+            int step=pos[i]-pos[i+1];
+            floor[i][0]=tight(i,i?slack[i-1]:0);
+            floor[i][1]=step+floor[i+1][1];
+            if (rises[i]) floor[i][1]=min(floor[i][1],floor[i+1][0]);
+            for (int e=2; e<=6; ++e) {
+                int t=e-rises[i];
+                floor[i][e]=Cost(t)*step+floor[i+1][t];
+            }
+        }
+        memo.clear();
+    }
+};
+
 int main() {
     int n, width, cap, relax;
     Cost limit;
-    if (!(cin>>n>>width>>cap>>relax>>limit) || n<=0 || width<1 || width>8 ||
+    if (!(cin>>n>>width>>cap>>relax>>limit) || n<=0 || width<1 || width>17 ||
         cap<0 || cap>5 || limit<0) return 1;
     vector<int> pos(n+1,-4), need(n), rises(n), slack(n);
     int mass=0;
@@ -80,6 +150,8 @@ int main() {
         if (rises[i]) base+=pos[i]+4;
     }
     assert(mass%20==0);
+    Future future{pos,need,rises,slack,{},{}};
+    future.init(n);
     Layer cur, next;
     cur.put(0,0,0,0);
     vector<vector<uint32_t>> trace;
@@ -98,12 +170,14 @@ int main() {
         }
         for (uint32_t p=0; p<cur.rows.size(); ++p) {
             const State &r=cur.rows[p];
+            if (r.cost+future.floor[i][r.level]>limit) continue;
+            if (!relax && dominated(cur,r)) continue;
             int e=r.level-rise;
             Key k=r.key;
             Cost cost=r.cost+Cost(e)*step;
             if (e>remaining || cost>limit) continue;
             assert(p<(1u<<25));
-            if (e>=0) {
+            if (e>=0 && cost+future.floor[i+1][e]<=limit) {
                 int j=0;
                 while (slot(k,j) && slot(k,j)<x) ++j;
                 if (slot(k,j)==x) {
@@ -118,7 +192,7 @@ int main() {
                     next.put(insert_room(erase_at(k,j),room-x),cost,e,(p<<7)|room);
                 }
             }
-            if (e+1>remaining || cost+step>limit) continue;
+            if (e+1>remaining || cost+step+future.floor[i+1][e+1]>limit) continue;
             if (e+1>cap) {
                 if (relax) aged=min(aged,cost+step);
                 continue;
