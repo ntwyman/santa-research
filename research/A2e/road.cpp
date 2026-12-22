@@ -137,6 +137,9 @@ struct DP {
             for (int cr=0; cr<=4; ++cr) {
                 int total=100*e+q.slack[i]-2*cr;
                 if (total<0) continue;
+#ifdef FULL
+                if (total%5) continue; // no pair waste, credit fixed modulo 5
+#endif
                 next[5*e+cr].put(insert_room(0,total/5),v,e,i+1);
             }
         }

@@ -85,3 +85,10 @@ reassignment theorem needs only ten-unit reservations, with no internal
 cuts or restriction on group span. Compare suffix cost per 10k positions
 with the general A=32 search. Test the packet-only branch on the five
 non-head positive controls and tiny fully packed examples.
+
+The full suffix has far fewer states at A=40. Apply last re-entry there
+at fixed A, using the exact credit and zero pair waste implied by full
+groups. If this returns zero without omitted openings it excludes
+*every* saving at that suffix group count. If it returns a negative
+value record it only as a conditional bound. Compare to offset oracle
+cases and the same historical non-head changes.
