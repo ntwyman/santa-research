@@ -16,6 +16,12 @@ constexpr int D=25, E=14, largest=19;
 #endif
 constexpr int N=5*(E+1);
 using H=array<Cost,E+2>;
+#ifdef SPLIT
+#if !defined(REENTRY) || !defined(PRESSURE) || defined(PAIRS) || defined(FULL)
+#error split requires an unrestricted pressure run
+#endif
+constexpr int growth(int i) { return i%8==0; }
+#endif
 struct Stats {
     uint64_t rows=0, maxrows=0, width=0, excess=0, merges=0;
     int peakAt=-1;
@@ -24,6 +30,9 @@ struct Input {
     int n, band, first=4;
     vector<int> c, rise, ub, slack;
     vector<H> after;
+#ifdef SPLIT
+    vector<H> extra;
+#endif
 #ifdef PRESSURE
     vector<int> bound;
 #endif
@@ -62,6 +71,10 @@ struct Input {
 #endif
         after.resize(n);
         after[0].fill(band);
+#ifdef SPLIT
+        extra.resize(n);
+        extra[0].fill(0);
+#endif
 #ifdef FULL
         assert(slack[0]==0 && ub[0]==0);
         for (int j=1;j<=E+1;++j) after[0][j]=INF/2;
@@ -74,6 +87,11 @@ struct Input {
                 now=band-bound[i];
 #endif
                 after[i][j]=max(now,after[i-1][t]+Cost(t-ub[i-1])*(i==1?first:1));
+#ifdef SPLIT
+                // Once w>0, zero volume slack forces positive excess.
+                t=max(t,int(slack[i-1]==0));
+                extra[i][j]=max(Cost(0),extra[i-1][t]+Cost(t-ub[i-1])*(i==1?first:1)-growth(i-1));
+#endif
             }
     }
 };
@@ -89,8 +107,48 @@ struct DP {
     bool priced=false;
     uint64_t cuts=0;
     vector<Cost> prices;
+#ifdef SPLIT
+    Cost second;
+    size_t limit;
+    // The slack identity recovers the waste class from the key.
+    bool paid(int z, Key key) const {
+        int w=100*(z/5)+q.slack[i]-2*(z%5);
+        if (w%5) return true;
+        for (int j=0;slot(key,j);++j) w-=5*slot(key,j);
+        assert(w>=0);
+        return w>0;
+    }
+    void trim_paid() {
+        second=min(second+growth(i),Cost(q.bound[i]));
+        prices.clear();
+        for (int z=0;z<N;++z) for (const auto &r:cur[z].rows) {
+            Cost score=r.cost+q.extra[i][z/5];
+            if (score<=second && paid(z,r.key)) prices.push_back(score);
+        }
+        if (prices.size()>limit) {
+            nth_element(prices.begin(),prices.begin()+limit,prices.end());
+            second=prices[limit]-1;
+            ++cuts;
+        }
+        for (int z=0;z<N;++z) {
+            auto &l=cur[z];
+            if (l.rows.empty()) continue;
+            auto &dest=next[z];
+            dest.clear();
+            for (const auto &r:l.rows)
+                if (r.cost+q.extra[i][z/5]<=second || !paid(z,r.key))
+                    dest.put(r.key,r.cost,r.level,r.parent);
+            swap(l,dest);
+        }
+    }
+#endif
     explicit DP(const Input &a):q(a),cur(N),next(N),i(q.n-1),ceiling(q.band) {
         cur[0].put(0,0,0,0);
+#ifdef SPLIT
+        assert(getenv("LIMIT") && !getenv("KEEP"));
+        limit=stoul(getenv("LIMIT"));
+        second=q.bound[q.n];
+#endif
 #ifdef REENTRY
         if (getenv("KEEP")) {
             keep=stoul(getenv("KEEP"));
@@ -172,11 +230,27 @@ struct DP {
 #ifdef PRESSURE
         assert(!keep);
         priorLimit=q.bound[i+1];
+#ifdef SPLIT
+        if (growth(i) || q.bound[i]>priorLimit) ++stop;
+#else
         if (q.bound[i]>priorLimit) ++stop;
+#endif
 #endif
         assert(stop<=E+1);
         for (int e=0; e<stop; ++e) {
             Cost v=priorLimit+1+Cost(e-q.ub[i])*w;
+#ifdef SPLIT
+            Cost paidPrice=second+1+Cost(e-q.ub[i])*w;
+            if (paidPrice+q.after[i][e]>ceiling) continue;
+            for (int cr=0; cr<=4; ++cr) {
+                int total=100*e+q.slack[i]-2*cr;
+                if (total<0) continue;
+                auto &dest=next[5*e+cr];
+                if (!(total%5) && v+q.after[i][e]<=ceiling)
+                    dest.put(insert_room(0,total/5),v,e,i+1);
+                if (total>0) dest.put(insert_room(0,(total-1)/5),paidPrice,e,i+1);
+            }
+#else
             if (v+q.after[i][e]>ceiling) continue;
             for (int cr=0; cr<=4; ++cr) {
                 int total=100*e+q.slack[i]-2*cr;
@@ -191,9 +265,13 @@ struct DP {
 #endif
                 next[5*e+cr].put(insert_room(0,total/5),v,e,i+1);
             }
+#endif
         }
 #endif
         cur.swap(next);
+#ifdef SPLIT
+        trim_paid();
+#endif
 #ifdef REENTRY
         if (keep) {
             size_t total=0;
@@ -243,6 +321,9 @@ struct DP {
     }
     Cost minimum() const {
         Cost best=keep?ceiling+1:INF;
+#ifdef SPLIT
+        best=second+1;
+#endif
         for (const auto &l:cur) for (const auto &r:l.rows) best=min(best,r.cost);
         return best;
     }
@@ -267,6 +348,9 @@ struct DP {
         ofstream f(path+".tmp",ios::binary);
         f<<q.n<<" "<<q.band<<" "<<i<<"\n";
         if (keep) f<<keep<<" "<<ceiling<<" "<<cuts<<"\n";
+#ifdef SPLIT
+        f<<limit<<" "<<second<<" "<<cuts<<"\n";
+#endif
         for (auto &l:cur) {
             uint32_t n=l.rows.size();
             f.write((const char*)&n,sizeof(n));
@@ -281,6 +365,10 @@ struct DP {
         int n,band;
         f>>n>>band>>i;
         assert(n==q.n && band==q.band && f.get()=='\n');
+#ifdef SPLIT
+        size_t cap; f>>cap>>second>>cuts;
+        assert(cap==limit && second<=q.bound[i+1] && f.get()=='\n');
+#endif
         if (keep) {
             size_t k; f>>k>>ceiling>>cuts;
             assert(k==keep && f.get()=='\n');
@@ -342,6 +430,9 @@ int main(int argc,char **argv) {
         cout<<" "<<d.st.merges;
 #endif
         if (d.keep) cout<<" "<<d.ceiling<<" "<<d.cuts;
+#ifdef SPLIT
+        cout<<" "<<d.second<<" "<<d.cuts;
+#endif
         cout<<endl;
         assert(d.minimum()!=INF);
         if (double(clock())/CLOCKS_PER_SEC>=budget || d.st.maxrows>5000000) break;
