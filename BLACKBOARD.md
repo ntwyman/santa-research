@@ -27,6 +27,7 @@ x_t = B_t − ⌈S_t/W⌉ ≥ 0. Current UB−volume = 47,630; R7 claims 41,611 
 ## Decisions
 - D1 (2026-12-22): Operator preflight confirmed by Nick (subscription, $0 API). Specialists launched via Paseo.
 - D2: Computation runs in `compute/run.sh` Docker sandbox. Old controller git-publication unit tests excluded from R7 replay (need git; not scientific).
+- D3 (2026-12-22, Nick approved): E002 diagnostics may target our own local re-optimisation (e.g. [111k,112k)); plans found must be built solely by our methods, never from the reference plan contents; reports disclose the targeting source.
 
 ## Queue
-1. Finish E001 (R7 full replay, both engines). 2. A1/A2/A3 first-cycle assignments (see STATE.md).
+1. Finish E001 (R7 full replay, both engines). 2. A1/A2/A3 first-cycle assignments (see STATE.md). 3. H4 targeted exact window re-optimisation — launch when a specialist slot frees.
