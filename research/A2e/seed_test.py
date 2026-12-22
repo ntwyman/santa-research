@@ -1,4 +1,5 @@
 """One-sided checks for last-return relaxation. Exhaustive checks on real inputs are separate."""
+import os
 import random
 import subprocess
 from test import case, solve, suite
@@ -18,7 +19,7 @@ for family,s,_ in suite():
             groups=[[i] for i in range(len(s))]
         old=[int(i in set(map(max,groups))) for i in range(len(s))]
         value=sum(max(g)+4 for g in groups)
-        data.append((case(s,old,0 if variant!=1 else rng.randint(0,4)),opt-value))
+        data.append((case(s,old,0 if variant!=1 or 'KEEP' in os.environ else rng.randint(0,4)),opt-value))
 raw=str(len(data))+'\n'+''.join(x for x,_ in data)
 lines=subprocess.check_output(['/tmp/road'],input=raw,text=True).splitlines()
 loose=0
