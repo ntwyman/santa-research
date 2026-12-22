@@ -9,10 +9,11 @@ Last update: 2026-12-22 (lead, cycle 1 start)
 | **UB (accepted, A2b)** | **10,245,623,436** (68,247 groups), `data/ub_a2b.json` sha256 efd2339a…7ca4 | **verified** by lead with independent `validation/check.py` (E-A2b-window/lead_validation.json); A2b audit: 66,355 v14 groups frozen, 6 windows exactly re-optimised; built from v14 only, targets from E002 locations (D3) |
 | Previous UB (v14) | 10,245,623,476, `data/santa_v14.json` sha256 92bcaac9…6a25 | verified |
 | Volume LB | 10,245,575,846 | verified (independent) |
-| **LB (accepted, R7 K=8192 H=C=4)** | **10,245,620,055** | **accepted** (D8): E003 both engines agree; same proof (valid all K, G1) |
+| **LB (accepted, R7 K=32768 H=C=4)** | **10,245,621,222** | **accepted** (D11): E004 both engines agree; same proof (valid all K, G1) |
+| Previous LB (R7 K=8192) | 10,245,620,055 | accepted (D8) |
 | Previous LB (R7 K=2048) | 10,245,617,457 | accepted (D7): replayed E001 (both engines) + A1 full replay; proof audits A1 (Claude) and G1 (Gemini, ACCEPT for all K ≥ 1, part 1 committed before reading A1); adversarial A2 (Codex) 0 overestimates/5,832; not machine-proved |
 | External reference (not adoptable) | 10,245,623,436 (`marco_suson_solution.json`, valid, −40 vs v14) — see E002 | reference only; proves v14 suboptimal |
-| **Gap (accepted)** | **3,381** (UB 10,245,623,436 − LB 10,245,620,055), ≈0.33 ppm | — |
+| **Gap (accepted)** | **2,214** (UB 10,245,623,436 − LB 10,245,621,222), ≈0.22 ppm | — |
 
 ## Active assignments (cycle 1, started 2026-12-22)
 See `assignments/`. Lead agent 10416c47-5707-491d-a5fe-0a3cc27dfb84 (workspace wks_744d5c5a5ce4ffb2). Paseo server srv_zcvAqFf6vuZe.
