@@ -60,7 +60,7 @@ def tasks(specs, ranks):
             a, b = max(0,anchor-int(left)), min(300000,anchor+int(right))
             if a < 1000:
                 a, b = 0, max(1000, b)
-            yield rank, block, a, b, int(d), int(e)
+            yield rank, block, a, b, (9 if a == 0 else int(d)), (2 if a == 0 else int(e))
 
 
 def main():

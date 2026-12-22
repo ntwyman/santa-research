@@ -18,3 +18,13 @@ Include lower-ranked regions across the road in the sample. Stop if
 additional representative batches yield about zero or the 150 CPU-minute
 limit approaches. Validate disjoint edits independently and verify the
 whole candidate with the unmodified checker before reporting a UB.
+
+## Sweep after the diagnostic pilot
+
+Visit ranks 1–300 in 1,000-index disjoint leader blocks at D=12, E=4
+(head D=9, E=2). Interleave adjacent ranks in two jobs to balance load.
+This gives a systematic sample of each stratum and makes positive gains
+directly composable. The pilot on 500-index peak windows at ranks 2–5
+and every 50th rank had no gains. Test for sensitivity to boundaries and
+large active sets around the highest peaks, especially fallback rows.
+Keep a separate tally of gains per phase. Checkpoint after every row.
