@@ -92,3 +92,14 @@ groups. If this returns zero without omitted openings it excludes
 *every* saving at that suffix group count. If it returns a negative
 value record it only as a conditional bound. Compare to offset oracle
 cases and the same historical non-head changes.
+
+## Let the full suffix exchange with the head
+
+An A=40 global extension can allow two 5-unit pair reservations before
+1173, then unrestricted pairs, all 10-unit reservations throughout,
+arbitrary crossing groups and any terminal group count. The two units
+of pair waste match what is needed for 29,669 twos modulo five, but
+neither their location nor a final fill is prescribed. The prior
+waste w modulo five at each uncovered two equals current suffix
+slack modulo five. As long as w ≤ 2 this uniquely identifies w.
+Test on tiny independent reservation enumeration before a full pass.

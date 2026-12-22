@@ -55,9 +55,11 @@ if __name__=='__main__':
     arg.add_argument('--stop',type=int,default=0)
     arg.add_argument('--control',action='store_true')
     arg.add_argument('--seed',action='store_true')
+    arg.add_argument('--pairs',type=int)
     a=arg.parse_args()
     if a.seed: FIELDS.append('origin')
     prefix='seed_' if a.seed else ''
+    if a.pairs is not None: prefix=f'pairs{a.pairs}_'
     if 'KEEP' in os.environ:
         assert a.seed and a.band==0
         FIELDS.extend(['ceiling','cuts'])

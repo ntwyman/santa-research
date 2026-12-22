@@ -120,7 +120,11 @@ struct DP {
                 next[5*(t+1)+after].put(insert_room(k,20-x),val+w,t+1,r.parent);
             };
             if (q.c[i]==2) {
-#ifndef FULL
+#ifdef PAIRS
+                static_assert(PAIRS>=0 && PAIRS<5);
+                const int prior=(i+1==q.n ? 0 : q.slack[i+1])%5;
+                if (i+q.first-4<1173 || prior<PAIRS) place(1,1);
+#elif !defined(FULL)
                 place(1,1);
 #endif
                 place(2,4);
