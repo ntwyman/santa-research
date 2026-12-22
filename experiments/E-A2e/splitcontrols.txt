@@ -1,0 +1,23 @@
+offset 0 limit 0 tested 150 loose 39
+offset 0 limit 3 tested 150 loose 20
+offset 0 limit 64 tested 150 loose 1
+offset 0 limit 20000 tested 150 loose 0
+offset 1 limit 0 tested 150 loose 35
+offset 1 limit 3 tested 150 loose 17
+offset 1 limit 64 tested 150 loose 0
+offset 1 limit 20000 tested 150 loose 0
+offset 1173 limit 0 tested 150 loose 48
+offset 1173 limit 3 tested 150 loose 33
+offset 1173 limit 64 tested 150 loose 18
+offset 1173 limit 20000 tested 150 loose 18
+offset 202208 limit 0 tested 150 loose 40
+offset 202208 limit 3 tested 150 loose 25
+offset 202208 limit 64 tested 150 loose 12
+offset 202208 limit 20000 tested 150 loose 12
+4003 items with a necessary early pair, bound on gain 4
+v14 0 1173 known gain 3 bound on gain 3
+v14 46405 46951 known gain 4 bound on gain 4
+v14 59247 60098 known gain 6 bound on gain 6
+v14 111626 112541 known gain 16 bound on gain 16
+v14 125713 126046 known gain 8 bound on gain 8
+v14 202208 202753 known gain 3 bound on gain 19
