@@ -148,3 +148,22 @@ result is zero, a crossing and distant waste are both necessary.
 Compare on small offset inputs with independently enumerated
 reservations. Use the position-dependent price calculation and retain
 counts of every synthetic merge and any unrepresented transition.
+
+## Try to cover all pair choices
+
+The zero early-pair test has no omissions and gives zero. A real
+reservation path can leave the class with w=0 only once. After a pair
+purchase even one unit of waste prevents all 1,775 later potential
+zero-slack matches that it encounters. This might erase spurious lower
+prices injected into the positive-waste class given enough distance.
+
+Keep the pressure ceiling C for w=0 on the entire road. For w>0 choose
+a second ceiling J at most C. Let J grow by at most 1 on any step, but
+lower it whenever necessary to retain only the first K positive-waste
+states, excluding a whole score class at ties. Only w=0 can precede a
+clean return. Either class can precede a return with w>0 so use J from
+the previous cut for those seeds. Generate both w=0 and w=5 if waste
+is zero modulo five. Compute an optimistic future peak using the
+maximum possible J growth. Test tiny K against unrestricted optima
+before attempting this on all 300k items. A final J below −1 can give
+only a lower bound even if the minimum stored value is zero.
