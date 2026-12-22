@@ -1,7 +1,7 @@
 """Independent trusted checker for the ordered capacitated partition problem.
 
 Written from start_here.md section 2 only; shares no code with santai/santa.
-Usage: python3 -I validation/check.py DATA.json PLAN.json [--prefix N] [--offset A]
+Usage: python3 -I validation/check.py DATA.json PLAN.json   (full instance only; no prefix/offset modes)
 Prints JSON: cost, groups, suffix-volume LB. Exit 1 on any violation.
 """
 import hashlib, json, sys

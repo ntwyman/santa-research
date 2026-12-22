@@ -13,9 +13,10 @@ x_t = B_t − ⌈S_t/W⌉ ≥ 0. Current UB−volume = 47,630; R7 claims 41,611 
 | ID | Statement / question | Owner | Reviewer | Status | Depends |
 |---|---|---|---|---|---|
 | H0 | Inherited R7 LB 10,245,617,457 is a valid global bound | santai (inherited) | A2 (adversarial), A1 (proof audit) | active: E001 replay reproduced; A2 adversarial: 0 overestimates in 5,832 comparisons over 648 certified optima (493 pooled, 98 merge, 196 aggregate-exit), negative controls caught; proof review pending (A1 + Gemini) | — |
-| H1 | LP relaxation of set partitioning (columns = feasible groups, cost L+1+max) is strictly stronger than R7 on canonical prefixes; any dual-feasible π gives a checkable certificate LB=Σπ, since exact pricing over all columns is a knapsack per max index computable in O(nW) total | lead | A3 author, A2 review | open | — |
+| H1 | LP relaxation of set partitioning (columns = feasible groups, cost L+1+max) is strictly stronger than R7 on canonical prefixes; any dual-feasible π gives a checkable certificate LB=Σπ, since exact pricing over all columns is a knapsack per max index computable in O(nW) total | lead | A3 author, A2 review | **refuted** (A3, d997ee6): LP 928/115,118; LP+suffix cuts 939/115,200 < R7 941/115,237 on sample/1k | — |
 | H2 | R7 loss is dominated by pooling/aggregate fictitious states; a representation that keeps witness-compatibility (e.g. incomparable envelopes) closes a measurable part of the gap without state blow-up | santai r8–r11 | A1 | open | H0 |
 | H4 | Exact offset-preserving local re-optimisation over windows larger than santa's (≤28 groups), targeted by LB/excess diagnostics, can find v14 improvements (existence shown by F3 near 111k) by our own methods | lead | A2 | open (cycle 2 candidate) | F3 |
+| H5 | Lagrangian hybrid (A3 §5): F ≥ Σπ + Σ_m min(0,rc*_m(π,σ)) + DP_σ, DP_σ = R7 DP with per-position weights σ_t ≥ 0. Contains R7 and LP+cuts as special cases. Needs (a) proof that R7 holds for arbitrary σ ≥ 0, (b) cheap test on 1k at (π_LP,σ_LP): gain > 37.98 over Σσr beats R7 | A3 | A1 (proof), Gemini (proof), A2 (checker) | active | H0 |
 | H3 | Boundary decomposition: exists a provable contraction/charging rule that lets exact local bounds on blocks be summed into a global bound despite crossing groups | lead | A1 | open | — |
 
 ## Findings
@@ -24,6 +25,8 @@ x_t = B_t − ⌈S_t/W⌉ ≥ 0. Current UB−volume = 47,630; R7 claims 41,611 
 - F2 (lead): E001 — R7 LB 10,245,617,457 reproduced by both santai engines in fresh sandbox (clang 14), 380 CPU-s. Reproducibility only.
 - F3 (lead): E002 — an external valid plan (reference only, not adoptable) costs 10,245,623,436 = v14 − 40. v14 is NOT optimal. Net gain localised: [111k,112k) −17, [59k,60k) −6, [125k,126k) −6, others small.
 - F4 (A2, 7ad0322): independent exact oracle (subset DP + enumeration + physical-residual certifier) in `tools/oracle/`. R7 empirical pass; suite catches inflated bound, cost-only truncation, suppressed aggregate exits. Evidence local to instances.
+- F5 (A3): certificate theorem — for any π and σ≥0, F ≥ ⌈Σπ + Σσ_t r_t + Σ_m min(0,rc*_m)⌉ (distinct groups have distinct maxima). Lead checked proof: correct. Exact O(nW) checker `tools/lpcert/check_dual.py`, ~1 CPU-s on 300k; reproduces volume LB. Not yet attacked by A2.
+- F6 (A3): `data/sample_data.json` (100 items, opt 941) is NOT the canonical 100-prefix.
 
 ## Decisions
 - D1 (2026-12-22): Operator preflight confirmed by Nick (subscription, $0 API). Specialists launched via Paseo.
