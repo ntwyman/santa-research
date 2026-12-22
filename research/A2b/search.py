@@ -31,7 +31,7 @@ def packets(sizes, old):
     return atoms
 
 
-def dp(sizes, old, width, cap, relaxed=False):
+def dp(sizes, old, width, cap, relaxed=False, saving=0):
     assert all(sum(sizes[x] for x in g) == 100 for g in old)
     atoms = packets(sizes, old)
     mass = base = 0
@@ -43,7 +43,7 @@ def dp(sizes, old, width, cap, relaxed=False):
             base += atom[0]+4
         inputs.append((atom[0], weight//5))
         mass += weight
-    limit = cost(old)-base
+    limit = cost(old)-base-saving
     assert limit >= 0
     data = f"{len(atoms)} {width} {cap} {int(relaxed)} {limit}\n"
     data += "".join(f"{i} {x}\n" for i, x in inputs)
@@ -51,7 +51,7 @@ def dp(sizes, old, width, cap, relaxed=False):
     out = subprocess.check_output(["/tmp/window"], input=data, text=True)
     v, peak, states, excess, *actions = map(int, out.split())
     assert v == base
-    info = dict(width=width, cap=cap, relaxed=relaxed, old=cost(old), base=base,
+    info = dict(width=width, cap=cap, relaxed=relaxed, saving=saving, old=cost(old), base=base,
                 excess=excess, states=states, peak=peak, count=len(old),
                 items=sum(map(len, old)), seconds=round(time.monotonic()-start, 4))
     if excess < 0:
@@ -80,9 +80,9 @@ def window(groups, a, b):
     return bisect.bisect_left(leaders, a), bisect.bisect_left(leaders, b)
 
 
-def trial(sizes, groups, a, b, width, cap, lower):
+def trial(sizes, groups, a, b, width, cap, lower, saving=0):
     lo, hi = window(groups, a, b)
-    info, new = dp(sizes, groups[lo:hi], width, cap, lower)
+    info, new = dp(sizes, groups[lo:hi], width, cap, lower, saving)
     info.update(a=a, b=b, lo=lo, hi=hi)
     print(json.dumps(info), flush=True)
     return info, new
