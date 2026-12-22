@@ -123,3 +123,153 @@ group.
 
 Unrepresented transitions disqualify the last two trials even for a
 bound on the covered range. `bound_full_40` is in local suffix indices.
+
+## Validation and controls
+
+- `test.py` compared 600 standalone `tools/oracle` subset optima
+  (suite seed 20261222), 240 explicit band optima (seed 20261223)
+  and a 4,004-item transfer saving four. The first E=10 development
+  run `tests` failed the zero-omission assertion on a 14-item case,
+  returning the right price but two excess skips. `test14` passed
+  at E=14. All reported data runs use E=14.
+- `seed_test.py` checks a one-sided bound on 1,800 instances derived
+  from the same 600, with seed 90523. `adaptive1` incorrectly fed a
+  positive allowance to the adaptive mode and failed the input guard.
+  `adaptive2` used zero. Tiny K, pooled and forced-merge tests were
+  included. The D=2 MERGE stress test at K=8 counted 11,518 merges.
+- `full.py test` compares against 120 exact fully packed offset-500
+  instances (seed 142) and the five non-head calibration cases near
+  their thresholds. See [physical](fulltests.txt), [fixed returns](seedtests.txt)
+  and [pressure](pressuretests.txt). The latter two test upper limits
+  on savings and can be loose.
+- `pairs_test.py` directly enumerates reservation choices without
+  dominance or exact fill for 250 cases at offsets 1168, 1170, 1173
+  and 1250 (seed 41770). It checks equality for the two-pair physical
+  mode, and the correct inequality against unrestricted spending for
+  the zero-early-pair relaxation.
+- `splitcheck` ran `seed_test.py` at paid limits 0, 1, 8 and 20,000.
+  All 7,200 comparisons passed, with 252, 179, 62 and 3 loose bounds
+  respectively. `splitstress` passed 1,800 more with the tail schedule
+  and 1,800 with D=2, limit 8, forcing 26,975 merges. `splitcontrols`
+  adds 600 independent random instances (seed 127173) at offsets
+  0, 1, 1173 and 202208, each compared with the exact optimum at
+  four limits. All 2,400 bounds were safe. On a constructed 4,003-item
+  crossing requiring an early pair the bound allows exactly four
+  minutes, the true saving. The six old v14 segments allow at least
+  their known improvements. See [splitcontrols.txt](splitcontrols.txt).
+
+These tests can falsify pruning rules. They do not certify the code
+for the canonical data. `audit.py` checks both plans, charges, the
+volume floor, boundary calculations, contiguous rows, omissions and
+receipts separately from the C++ engine.
+
+## Reproduction and timing
+
+Start at the repository root. Source milestones are `d95b23d` (physical),
+`c313724` (fixed returns), `4724e48` (first adaptive), `a3ba993` (pooled),
+`c0e3496` (rank after dominance), `a33bb41` (offset controls), `100725c`
+(full suffix), `caa929c` (suffix returns), `af8a6c1` (two pairs),
+`d986328` (pressure and width relaxation), `ac70c8b` (MERGE), `4ffa502`
+(head driver), `7945831` (crossings), `c8ea827` (two ceilings) and
+`bae043b` (tail schedule). The first split job used `c8ea827` above
+212422, where the tail schedule makes no change. The final branch
+includes build and replay helpers. `research/A2b/residual.h` supplies
+the storage and dominance search. Programs build with clang++ C++17
+-O3, assertions enabled. No random choices in data searches.
+
+All solver jobs ran under `compute/run.sh`, no network, CPUS=1,
+MEM=2g, wall limit 300 s, at most three concurrently. [runs.csv](runs.csv)
+records per-container wall and CPU seconds including builds and tests
+via `research/A2/measure.py`, counting both failed checks. CSV block
+CPU is diagnostic only. Do not add it to the receipt CPU. The 53
+receipts recovered after the pause total 8,225.2628 CPU-s including
+the first 34 (4,488.4715). The three pre-pause trajectories were
+collected from disk. Only the final 5,025 items of `pairs2_ub_40`
+needed further computation. After the first split job the host shell
+reported a parse error because its script had been updated during
+execution. The container returned 0 and saved the complete frontier
+at 212422. The revised checked script continued from that point.
+
+### Replaying the unrestricted two-ceiling result
+
+Use a new directory writable by the container user. This command
+recomputes from the empty suffix, sequentially in bounded jobs. It
+also checks the final aggregate row count, peak state count, merges,
+cuts, J, price and omissions against the recorded run. Reuse the
+same path only to continue an interrupted replay with matching code.
+
+```sh
+d=$(mktemp -d)
+chmod 777 "$d"
+sh research/A2e/replay.sh "$d"
+```
+
+For any other trajectory, use a separate fresh `d` as above. Dispatch
+a job with the following shell function. Repeat a grid command with
+the same output until `lo` reaches the specified stop or zero. The
+driver restores all states, scores and thresholds from the binary
+frontier. CPU cutoffs vary the row boundaries. The grid stops early
+at a large layer or CPU limit, preserving the exact next step.
+
+```sh
+run_a2e_batch() {
+    MEM=2g CPUS=1 compute/run.sh "$PWD" "$d" "python research/A2/measure.py sh -ec '$1'"
+}
+run_a2e_batch 'sh research/A2e/build.sh && python research/A2e/grid.py 12 --seconds 180'
+```
+
+The following table gives equivalent in-container commands. Prefix
+the script paths with `research/A2e/`, use `sh` for the build script
+and `python` for the driver. Chain with `&&` as above. Use a smaller
+soft CPU limit if needed. The pilot and full attempts used 140–220 s
+limits or explicit stops. Partial tests list their exact final cuts.
+
+| Receipt labels | Build | Driver and environment |
+|---|---|---|
+| tests, test14 | build.sh | `test.py` (current E=14) |
+| pilots, band0-1 | build.sh | `grid.py 0 --control`, `grid.py 5 --control`, `grid.py 0 --stop 290000`, then `grid.py 0` |
+| band12-*, band32-* | build.sh | `grid.py 12 --seconds 180` or `grid.py 32 --seconds 210` |
+| calibration | build.sh | `calibrate.py` |
+| pair40-* | build.sh -DPAIRS=2 | `pairs_test.py` once, `grid.py 40 --pairs 2 --seconds 200` |
+| full40-* | build.sh -DFULL | `full.py test` once, `full.py 40 0 150` |
+| seed0-1 | relax.sh | `seed_test.py`, `grid.py 0 --seed --stop 268781` |
+| adaptive1, adaptive2 | relax.sh | `KEEP=1` and `KEEP=8` with `seed_test.py`, `KEEP=2000` with `grid.py 0 --seed` |
+| gpilot | relax.sh | `GUARD=40 KEEP=2000` with `grid.py 0 --seed`, check guarded tiny K with `seed_test.py` |
+| k50-* | relax.sh at 4724e48 | `KEEP=50000` with `grid.py 0 --seed` (see below) |
+| price50-1 | relax.sh | `PRICED=1 KEEP=50000` with `grid.py 0 --seed --stop 250000` |
+| k200000-* | relax.sh | `KEEP=200000` with `grid.py 0 --seed --stop 23650 --seconds 220` |
+| mergetest | relax.sh -DMERGE -DSTRESS | `STRESS=1 KEEP=8` with `seed_test.py`, also check normal -DMERGE with KEEP=400000 |
+| wide400000-* | relax.sh -DMERGE | `KEEP=400000` with `grid.py 0 --seed --merge --seconds 220` |
+| return40-1 | relax.sh -DFULL | `full.py test --seed`, `full.py 40 169433 180 --seed` |
+| pressure-* | relax.sh -DFULL -DPRESSURE | `full.py test --seed --pressure` once, `full.py 36 0 185 --seed --pressure` |
+| head1 | relax.sh -DMERGE | `headproof.py 24` |
+| cross-1 | relax.sh -DPAIRS=0 -DPRESSURE | `pairs_test.py --relax`, `cross.py` |
+| splitcheck, splitcontrols | relax.sh -DSPLIT -DPRESSURE | `LIMIT=0,1,8,20000` separately with `seed_test.py`, then `split_test.py` |
+| splitstress | same plus -DTAIL or -DSTRESS | `LIMIT=20000` or `LIMIT=8 STRESS=1` respectively with `seed_test.py` |
+| split20000-* | relax.sh -DSPLIT -DPRESSURE -DTAIL | `LIMIT=20000` with `split.py` |
+
+The first adaptive runs without pooling used 24 slots and an
+eight-bit extension. Current relaxation builds have 23 slots and a
+13-bit extension. To reproduce the older K=50,000 run with its
+original layout, stage the older version inside a fresh output
+directory. The same procedure works for K=2,000 without GUARD.
+Use the original 137459 boundary if checking the intermediate row
+at 1459. Adjust the soft CPU limit to reach that boundary exactly
+before starting the second part.
+
+```sh
+git archive 4724e48 research/A2e | tar -x -C "$d"
+sed 's|research/A2e/|/out/research/A2e/|g' "$d/research/A2e/relax.sh" > "$d/old.sh"
+run_a2e_batch 'sh /out/old.sh && KEEP=50000 python /out/research/A2e/grid.py 0 --seed --stop 137459 --seconds 220'
+run_a2e_batch 'sh /out/old.sh && KEEP=50000 python /out/research/A2e/grid.py 0 --seed --seconds 220'
+```
+
+Columns `hi,lo` cover [lo,hi) in descending order. `rows` sums retained
+states, `peak,at` give the largest layer and its position. `min_delta`
+is the current minimum including any applicable ceiling fallback.
+`origin` is one attaining seed location, −1 for an original path
+or when no origin is reported. A pooled-strip origin can be n.
+`cuts` counts cumulative rank cutoffs. `merges` and `dropped_D/E`
+count events within that row. Compact progress tables are committed.
+Native checkpoints in the ignored local directory are temporary,
+platform-specific and unnecessary for fresh reproduction.
