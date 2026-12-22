@@ -123,3 +123,65 @@ Suppose at time $m = i + 1$, the witness $(e, r, U, w, \Pi)$ is in the Aggregate
 ### 1.4 Part 1 Preliminary Assessment
 
 Every mathematical step of the Round 7 proof is **sound**, and `levels.cpp` faithfully implements the relaxation with exact integer arithmetic, valid key widths, safe hash-table sizing, and no overflow or tie-breaking hazards across all guarded inputs ($1 \le n \le 300{,}000$, $1 \le K \le 100{,}000$, $3 \le H \le 5$, $3 \le C \le H$, canonical alphabet, $W = 100, L = 3$). The underlying algorithm is sound for **all** $K \ge 1$ (with the sole implementation caveat that `levels.cpp` line 70 rejects $K > 100{,}000$ by exiting 1, and lifting that CLI guard past $K = 16{,}777{,}207$ would require widening `slots.size()` arithmetic in `Layer`).
+
+---
+
+## Part 2 — Comparison with `research/A1/r7-audit.md` and `research/A3b/proof-obligations.md`
+
+*(Written strictly after committing Part 1 at `3a6372a`.)*
+
+### 2.1 Evaluation of `research/A1/r7-audit.md`
+
+- **Correctness of A1's consolidated invariant `Inv(i)`:** **Correct.** A1's virtual witness $(\sigma, \Pi)$ with a tracked-state vs. virtual-far split (`far[r].cost <= cost*`, `far[r].waste <= w*`) and witness replacement upon pooling/exit captures the exact mechanism that makes cross-history `(min cost, min waste)` combinations sound. A1's checkpoint refinement (`cost_σ <= sum_{t>=i} u_t x_t(P)` and `Φ(Π) <= sum_{t<i} u_t x_t(P)`) is also **correct**—in fact, pointwise $x_t(\Pi) \le x_t(P)$ for all $t < i$ is preserved across every transition (reservation exchange, exact-fill exchange, merge, trim, `far` entry/stay/exit).
+- **Completeness of `Inv(i)` — three minor formal omissions (all repairable):**
+  1. **Missing explicit $w \ge 0$ and cross-level mod-5 congruence in `Inv(i)` itself.** A1's `Inv(i)` states `5·ΣΣ + 2r + w = s_i + 100e` without explicitly requiring $w \ge 0$, $w^* \ge 0$, $\mathrm{far}[r].\mathrm{waste} \ge 0$, and $\mathrm{far}[r].\mathrm{waste} \equiv s_i - 2r \pmod 5$. Although A1 mentions `s - 2r - w ≡ 0 (mod 5)` later in the step table, these clauses belong inside `Inv(i)`: $w \ge 0$ is required both for `r >= 1 => s + 100e >= 2` on covered twos and for proving that an exact-fill exchange (which lowers future openings) cannot drive $x_t(\Pi') < 0$; and $\mathrm{far}[r].\mathrm{waste} \equiv s_i - 2r \pmod 5$ is required to guarantee that `(s + 100(H-1) - 2r - far.w) / 5` on `far` exit is exact and restores exact slack equality at tracked level $H - 1$.
+  2. **Witness-only vs. global structural invariants.** `Inv(i)` only constrains the single virtual witness, omitting the global structural invariants (Part 1 §1.1 S1–S3) on *every* stored state in `cur[e]` and `far[r]`. In `levels.cpp` (compiled without `-DNDEBUG`), `assert(t >= 0)` (line 107) and `assert(slack >= 2*r + waste)` (line 49) run on *all* reachable states, not just the witness; exact equality on all tracked states is also what makes `put()`'s `min(waste)` vacuous and ensures `trim`'s `least[r]` obeys `slack >= 2*r + waste` and congruence mod 5.
+  3. **Exact-fill exchange delayed-opening checks.** A1 leaves implicit two small steps when an opening $F^*$ moves from $i$ to $m' = \max(A \cup B) < i$: (i) $o'_{m'}$ cannot become $2$ because piece $m'$ belongs uniquely to $F^*$ (so $o_{m'} = 0$), and (ii) $x_t(\Pi') \ge 0$ still holds on $(m', i]$ via $w' \ge 0$ and the slack equation.
+- **Disagreements / minor factual discrepancies with Part 1:**
+  1. **Hash insert bound (A1 line 46):** A1 states "at most `22(K+4)+16` inserts" per destination layer; the exact bound is `22(K+4)+6` (at most 6 `advance` calls from `far`: 2 from `r = 0` and 1 each from `r = 1..4`, matching `r7/README.md`). Harmless since both are well below `64(K+8)`.
+  2. **CLI cap and large-$K$ `int` width limit:** A1 does not note that `levels.cpp` line 70 exits 1 for `K > 100,000` (or `n > 300,000`), nor that lifting `K` past `16,777,207` would overflow 32-bit `int` in `Layer(int width)` line 19.
+
+### 2.2 Evaluation of `research/A3b/proof-obligations.md`
+
+- **Correctness & completeness of `(INV-σ)`:** A3b's `(INV-σ)` is intentionally a high-level sketch of the cost inequality rather than a full consolidated invariant: it omits the tracked-vs-aggregate (`far`) split, componentwise `far[r].waste <= w*`, exact slack equality, $w \ge 0$, mod-5 congruence, and global structural invariants S1–S3. However, A3b's 13-row weight-dependence decomposition is **well-structured and accurate** in identifying every step where $\sigma \ge 0$ enters.
+- **Concrete disagreement with Part 1 — `nth_element` tie-breaking (A3b Step 11(c), line 50):**
+  - A3b claims: *"with many zero weights many states tie at the cut — `nth_element` tie order is implementation-defined, so the value can depend on the standard library (strength/reproducibility, not validity)."*
+  - **Disagreement:** This is **incorrect** for both `levels.cpp` (lines 38–46) and `tools/hybrid/wlevels.cpp` (lines 48–56). `nth_element` is used *solely* to compute the scalar $k$-th order statistic `cut = states[k-1].cost`, which is uniquely determined by the multiset of costs regardless of tie ordering. The filtering loop then keeps states with **strict** inequality `st.cost < cut` and pools **all** states with `st.cost >= cut` (including every tie at `cut`) via commutative/associative `min`. Because `put` and `pushFar` also combine collisions via `min`, **both validity and the exact numerical output are 100% deterministic and independent of `nth_element` tie-breaking and the C++ standard library**, even under arbitrary zero weights. (With many zero weights, if $\ge K$ states tie at `cut = 0`, `j = 0` pools all of them—a deterministic loss of bound *strength*, not stdlib nondeterminism.)
+- **Resolution of A3b's open proof obligations for Claim W ($\sigma_t \ge 0$):**
+  Our Part 1 proof settles all open obligations in `proof-obligations.md` affirmatively for `tools/hybrid/wlevels.cpp`:
+  - **Step 2 (Reservation exchange):** Holds **pointwise** ($B^{\mathrm{sim}}_t \le B_t(P^*)$ for every $t$), hence preserves $\sum_t \sigma_t B_t$ for all $\sigma_t \ge 0$ (and fails for $\sigma_t < 0$).
+  - **Step 3 (Choice of $P^*$):** Induction applies to any feasible partition $P$, hence any $\sigma$-optimal $P^*$.
+  - **Step 4 (Exact-fill exchange):** Holds **pointwise** ($e_k(\Pi') \le e_k(\Pi)$ for every $k \le i$, including delayed openings), hence preserves $\sum_{k \le i} \sigma_k e_k$ for all $\sigma_k \ge 0$.
+  - **Step 6 (Witness at $e' = H - 1$ after a rise):** Always routed through the `far` exit branch at charge $(H - 1)\sigma_i$ with weight-free feasibility `slack + 100(H-1) >= 2*credit + w`, never overcharged by $C \sigma_i$.
+  - **Steps 8 & 11(a)–(b):** Neither `far` minima nor `trim` pooling depends on history identity or kept-set properties; `slack >= 2r + waste` is weight-free.
+  - **Step 13 (`wlevels.cpp` arithmetic):** Verified directly on `tools/hybrid/wlevels.cpp`: `Cost = int64_t`, `INF = 2^62`, input guard checks `0 <= x <= 2^58` before `tot += x` (so `tot <= 2^59 < 2^63 - 1`, no overflow) and rejects `tot > 2^58`; every state cost $\le 5 \sum \sigma \le 5 \cdot 2^{58} < 2^{61} < \mathrm{INF}$; `base` uses `__int128` ($\le 2^{58} \cdot 3 \cdot 10^5 < 2^{77}$); no `int` remains on any cost path (`waste` remains `int`, bounded by $n \le 300{,}000$, with `INT_MAX` sentinel).
+
+---
+
+## Part 3 — Targeted Boundary Checks and Final Verdict
+
+### 3.1 Targeted Exact Sanity Check
+
+Compiled `tools/hybrid/levels_orig.cpp` (sha256 `5a15228340751311d22f0ed0a2150dcfa59bec0ad56f31e06aa4e9533435f480`, matching `santai @ 7faa387`) inside `compute/run.sh` (`clang++ -O3 -std=c++17`, assertions enabled, 0.21 s wall / < 0.01 CPU-min) and checked against `tools/oracle/exact.py` across 7 hand-crafted boundary fixtures $\times$ `(H, C) ∈ {(3,3), (4,4), (5,5)}` $\times$ `K ∈ {1, 2, 4, 16, 2048}` (105 comparisons total):
+
+| Fixture | $n$ | Exact OPT | `H=C=4`, `K=1` | `H=C=4`, `K=2048` | Edge case exercised |
+|---|---:|---:|---:|---:|---|
+| `[2]` | 1 | 4 | 4 | 4 | Minimal uncovered two at $i = 0$ |
+| `[100]` | 1 | 4 | 4 | 4 | Full-capacity item ($20 - x = 0$) |
+| `[45, 60] + [55]*7` | 9 | 68 | 68 | 68 | Exact-fill at $e = H - 1 = 3$, `rise = 0` (early `return` before `pushFar`) |
+| `[2, 5] + [55]*9` | 11 | 90 | 90 | 90 | `far` exit $e = 4 \to 3$ at $i = 0$ (`u = 4`) on `rise = 1` with `c[0] = 2, s_1 = 0` |
+| `[2, 2, 2] + [55]*9` | 12 | 99 | 99 | 99 | `far` exit $e = 4 \to 3$ at $i = 0$ on `rise = 1` with `c[0] = 2, s_1 = 1` |
+| `[2,55,2,45,2,35,2,25,2,65,2,55]` | 12 | 35 | 35 | 35 | Forced `K = 1` pooling with mixed waste histories |
+| `[55]*11` | 11 | 99 | 90 | 90 | 11th slot merge in `add` (at $H = 5$) and $e = 5$ clipping (at $H = 4$) |
+
+Result: **0 overestimates, 0 assertion failures** across all 105 checks, and `levels 100001 4 4` returned exit code `1` with empty stdout (fails closed).
+
+### 3.2 Final Verdict
+
+**Verdict: `ACCEPT` (sound for all $K \ge 1$).**
+
+Claim **H0** is mathematically sound: for every instance over the canonical alphabet ($c_i \in \{2\} \cup \{5, 10, \dots, 100\}$) with $W = 100, L = 3$, every threshold $3 \le H \le 5$, every aggregate charge $0 \le C \le H$ (in particular $H = C = 4$), and **every** cap $K \ge 1$, the Round 7 reservation DP algorithm returns a valid global lower bound on the exact optimum of `start_here.md` §2. No soundness gap or counterexample exists.
+
+**Non-blocking implementation boundary notes for future runs of `levels.cpp`:**
+1. `levels.cpp` line 70 explicitly enforces `1 <= n <= 300,000`, `1 <= K <= 100,000`, `3 <= H <= 5`, `3 <= C <= H`, and the canonical alphabet (failing closed with exit code 1 outside these bounds).
+2. If line 70 is ever edited to run $K > 100{,}000$, widen `int(slots.size())` and `64 * (width + 8)` in `Layer(int width)` (line 19) to `size_t` before approaching $K = 16{,}777{,}207$ to avoid 32-bit signed `int` overflow; do not raise $H$ above $6$ without widening the 7-bit slot fields (since $\lfloor 699 / 5 \rfloor = 139 \ge 128$ at $H = 7$).
