@@ -1,0 +1,9 @@
+W_n10_K32768_H4 rc 0 wall 141.3 cumcpu 140.8
+W_n10_K32768_H5 rc 0 wall 236.3 cumcpu 377.1
+W_n16_K32768_H4 rc 0 wall 140.9 cumcpu 517.9
+W_n16_K32768_H5 rc 0 wall 234.0 cumcpu 751.7
+W_n10_K98304_H4 rc 0 wall 491.1 cumcpu 1242.2
+W_n10_K32768_H6 rc 0 wall 368.3 cumcpu 366.5
+W_n10_K8192_H5 rc 0 wall 56.3 cumcpu 422.5
+W_n10_K8192_H6 rc 0 wall 82.9 cumcpu 504.8
+W_n10_K98304_H5 rc 0 wall 812.7 cumcpu 811.9
