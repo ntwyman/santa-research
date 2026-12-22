@@ -136,19 +136,18 @@ for name,j,excess,minimum,ceiling in [('k50000_ub_0',1459,39,-1102,-1080),
     assert sum(b[a:j]) == excess and -(a+4)+excess < minimum <= ceiling
 
 split = rows('split20000')
-if int(split[-1]['lo']) == 0:
-    sig = signature(root/'split20000.csv')
-    print('split summary',sig)
-    assert sig['terminal'] <= 0 and any(int(r['lo']) == 16000 for r in split)
-    trajectory('split20000',sig['terminal'],merged=sig['merges'],final_c=sig['J'])
-else:
-    print('INCOMPLETE split run',split[-1]['lo'])
-assert set(tables) | {'runs','calibration','split20000'} == {p.stem for p in root.glob('*.csv')}
+sig = signature(root/'split20000.csv')
+print('split summary',sig)
+assert sig == dict(rows=4662310653,peak=1412903,merges=89,cuts=22824,terminal=0,J=0)
+assert any(int(r['lo']) == 16000 for r in split)
+trajectory('split20000',0,merged=89,final_c=0)
+assert set(tables) | {'runs','calibration'} == {p.stem for p in root.glob('*.csv')}
 
 receipts = rows('runs')
 assert len(set(r['run'] for r in receipts)) == len(receipts)
 assert [(r['run'],r['rc']) for r in receipts if int(r['rc'])] == [('adaptive1','1'),('tests','1')]
 assert all(0 < Decimal(r['wall_s']) <= 300 for r in receipts)
 cpu = sum(Decimal(r['cpu_s']) for r in receipts)
-assert cpu < 28800
+assert len(receipts) == 65 and cpu == Decimal('9243.4364') < 28800
+assert sum(Decimal(r['cpu_s']) for r in receipts if r['run'].startswith('split20000-')) == Decimal('792.1367')
 print('receipts',len(receipts),'CPU seconds',cpu,'remaining',28800-cpu)

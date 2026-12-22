@@ -369,7 +369,9 @@ has load 97 or 99. It need not be the crossing group.
 ## Two ceilings for unrestricted pair purchases
 
 SPLIT applies the pressure test on the entire road, with all excesses
-allowed at the end. The clean class has w=0. The paid class has w>0.
+allowed at the end. Set h_0(e)=A for every e, and at i>0 use the
+recurrence with current term A−C_i. The clean class has w=0. The
+paid class has w>0.
 Both physical and relaxed paths can change class only from clean to
 paid. Exact fill and the dominance test preserve the waste at a step.
 The two-smallest merge preserves the sum of rooms. The key and the
@@ -419,3 +421,23 @@ the stored terminal minimum is a lower bound on the optimum difference.
 This uses the full sequence of chosen ceilings, without any assumption
 that J is monotone. As for the single-ceiling tests, require zero
 unrepresented width and excess transitions.
+
+### Application to the canonical input
+
+The instance run uses A=36 and K=20,000 for i≥16000, K=200,000
+for 1173≤i<16000, and K=1,000,000 below 1173. These are price
+selection parameters only. The calculation neither prescribes
+any pair purchase nor freezes groups at either index. The
+[complete table](../../experiments/E-A2e/split20000.csv) reports
+zero omitted D/E transitions, 89 two-room relaxations and 22,824
+rank cutoffs, ending at J_0=C_0=0 and minimum zero. The fallback
+J_0+1 is one, so a stored price actually achieves zero.
+
+Assume these calculation results. A strictly cheaper partition would
+convert to a reservation path with d_0≤−1. It would end inside either
+terminal ceiling. The last-return induction would produce a stored
+price at most −1, a contradiction. Thus under the argument and
+implementation above the lower bound is 10,245,623,436. The
+[checked plan](../../experiments/E-A2e/check.json) attains this price.
+This implication is independent of every other run in the experiment.
+It is proposed for independent verification, with no uniqueness claim.
