@@ -14,7 +14,9 @@ case "$phase" in
   *) exit 2;;
 esac
 if [ "$phase" != shift1 ] && [ "$phase" != controls ]; then
-  python3 - "$out/controls.csv" <<'PY'
+  gate=controls
+  if [ "${ENGINE:-a2c}" = five ]; then gate=control5; fi
+  python3 - "$out/$gate.csv" <<'PY'
 import csv,json,sys
 rows=list(csv.DictReader(open(sys.argv[1])))
 known=json.load(open("experiments/E-A2b-window/audit.json"))["changes"]

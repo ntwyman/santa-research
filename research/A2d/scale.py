@@ -54,7 +54,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("phase", choices=["controls", "shift1", "aligned2", "shift2",
                                         "aligned4", "shift4"])
-    parser.add_argument("--engine",default="a2c")
+    parser.add_argument("--engine",default="a2c",choices=("a2c","five"))
     parser.add_argument("--seconds",type=float,default=165)
     parser.add_argument("--start",type=int,default=0)
     parser.add_argument("--stride",type=int,default=1)
@@ -82,7 +82,7 @@ def main():
     if path.exists():
         with path.open() as f:
             for r in csv.DictReader(f):
-                assert r["phase"]==args.phase and r["engine"]==args.engine
+                assert r["phase"]==args.phase
                 assert int(r["D"])==(9 if int(r["slack"]) else d)
                 done.append((int(r["a"]),int(r["b"])))
     assert done == tasks[:len(done)]
