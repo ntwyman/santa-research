@@ -9,6 +9,7 @@ Last update: 2026-12-22 (lead, cycle 1 start)
 | UB (v14) | **10,245,623,476** (68,247 groups), `data/santa_v14.json` sha256 92bcaac9…6a25 | **verified** by independent `validation/check.py` and inherited `check_v14` |
 | Volume LB | 10,245,575,846 | verified (independent) |
 | R7 reservation LB | 10,245,617,457 | inherited; **replayed** E001 (both engines, new env) ; proof audit pending (A1, A2). NOT yet accepted |
+| External reference (not adoptable) | 10,245,623,436 (`marco_suson_solution.json`, valid, −40 vs v14) — see E002 | reference only; proves v14 suboptimal |
 | Accepted LB | 10,245,575,846 (volume) | — |
 | Gap (accepted) | 47,630 | — |
 | Gap (if R7 accepted) | 6,019 | — |

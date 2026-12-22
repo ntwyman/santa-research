@@ -15,12 +15,14 @@ x_t = B_t − ⌈S_t/W⌉ ≥ 0. Current UB−volume = 47,630; R7 claims 41,611 
 | H0 | Inherited R7 LB 10,245,617,457 is a valid global bound | santai (inherited) | A2 (adversarial), A1 (proof audit) | active: E001 replay reproduced both engines; proof review pending | — |
 | H1 | LP relaxation of set partitioning (columns = feasible groups, cost L+1+max) is strictly stronger than R7 on canonical prefixes; any dual-feasible π gives a checkable certificate LB=Σπ, since exact pricing over all columns is a knapsack per max index computable in O(nW) total | lead | A3 author, A2 review | open | — |
 | H2 | R7 loss is dominated by pooling/aggregate fictitious states; a representation that keeps witness-compatibility (e.g. incomparable envelopes) closes a measurable part of the gap without state blow-up | santai r8–r11 | A1 | open | H0 |
+| H4 | Exact offset-preserving local re-optimisation over windows larger than santa's (≤28 groups), targeted by LB/excess diagnostics, can find v14 improvements (existence shown by F3 near 111k) by our own methods | lead | A2 | open (cycle 2 candidate) | F3 |
 | H3 | Boundary decomposition: exists a provable contraction/charging rule that lets exact local bounds on blocks be summed into a global bound despite crossing groups | lead | A1 | open | — |
 
 ## Findings
 - F1 (lead, 2026-12-22): canonical data and v14 hashes match charter; independent checker `validation/check.py` (no shared code) gives v14 = 10,245,623,476, 68,247 groups, volume LB 10,245,575,846. Reproduced.
 
 - F2 (lead): E001 — R7 LB 10,245,617,457 reproduced by both santai engines in fresh sandbox (clang 14), 380 CPU-s. Reproducibility only.
+- F3 (lead): E002 — an external valid plan (reference only, not adoptable) costs 10,245,623,436 = v14 − 40. v14 is NOT optimal. Net gain localised: [111k,112k) −17, [59k,60k) −6, [125k,126k) −6, others small.
 
 ## Decisions
 - D1 (2026-12-22): Operator preflight confirmed by Nick (subscription, $0 API). Specialists launched via Paseo.
