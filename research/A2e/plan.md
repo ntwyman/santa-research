@@ -1,0 +1,29 @@
+# A2e · Can a long rearrangement improve the incumbent?
+
+A2d freezes groups on either side of every trial. A whole-road scan
+can change all 68,247 groups, move spare capacity and change group count.
+The canonical UB has total spare capacity 62, all in groups led by
+2, 17, 196 and 738. Its occupied suffix exactly matches its volume in
+1,775 places. Competitors need not return to any of those cuts empty.
+
+For the incumbent U and another plan P scan actual indices downward.
+Let delta(t) be the sum over u >= t of the group count difference
+B_u(P) - B_u(U), with weight four at zero. At the end this equals
+F(P)-F(U). Try a conditional exact DP requiring delta(t) <= A at every
+cut, initially A=0 and then positive. A path can pay extra cost early
+and recover it later within this allowance. Use actual two-item credits
+and permit both kinds of reservation anywhere. No packet boundaries,
+fixed group count or fixed window endpoints. Instrument any space or
+excess limits. Compare old and new costs only on the original indices.
+
+First falsification tests: tiny cases against the independent subset
+oracle, an engineered long move and a known improving v14 control.
+Pilot tractability in the last few thousand positions and measure
+how many states survive. Continue across the road if feasible. If the
+allowance becomes expensive, try stronger admissible lookahead or
+targeted large windows where the incumbent incurs high excess.
+Qualify all negative results by the exact restrictions executed. A
+changed UB requires a complete independently validated partition.
+Log all trials including failures. Stop on diminishing information
+or before 28,800 CPU-seconds. Keep to three concurrent 2 GiB jobs or
+fewer, 300 seconds wall each.
