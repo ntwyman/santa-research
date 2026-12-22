@@ -6,7 +6,7 @@
 #include <cstdlib>
 
 #ifdef REENTRY
-constexpr int D=24, E=14, largest=255;
+constexpr int D=23, E=14, largest=8191;
 #else
 constexpr int D=25, E=14, largest=19;
 #endif
@@ -59,6 +59,7 @@ struct DP {
     int i;
     Cost ceiling;
     size_t keep=0;
+    int guard=0;
     uint64_t cuts=0;
     vector<Cost> prices;
     explicit DP(const Input &a):q(a),cur(N),next(N),i(q.n-1),ceiling(q.band) {
@@ -67,6 +68,8 @@ struct DP {
         if (getenv("KEEP")) {
             keep=stoul(getenv("KEEP"));
             assert(keep>0 && q.band==0);
+            if (getenv("GUARD")) guard=stoi(getenv("GUARD"));
+            assert(0<=guard && guard<=10000);
         }
 #endif
     }
@@ -136,7 +139,8 @@ struct DP {
                     prices.push_back(r.cost+q.after[i][z/5]);
                 nth_element(prices.begin(),prices.begin()+keep,prices.end());
                 assert(prices[keep]<=ceiling);
-                ceiling=prices[keep]-1;
+                Cost inner=prices[keep]-1;
+                ceiling=min(ceiling,inner+guard);
                 ++cuts;
                 // This layer will only be queried by dominated(), next is
                 // cleared before insertion. Rebuild to avoid stale keys.
@@ -145,8 +149,19 @@ struct DP {
                     if (l.rows.empty()) continue;
                     Layer &dest=next[z];
                     dest.clear();
-                    for (auto &r:l.rows) if (r.cost+q.after[i][z/5]<=ceiling)
-                        dest.put(r.key,r.cost,r.level,r.parent);
+                    Cost pooled=INF;
+                    int room=0;
+                    for (auto &r:l.rows) {
+                        Cost score=r.cost+q.after[i][z/5];
+                        if (score<=inner) dest.put(r.key,r.cost,r.level,r.parent);
+                        else if (score<=ceiling) {
+                            pooled=min(pooled,r.cost);
+                            int sum=0;
+                            for (int j=0; slot(r.key,j); ++j) sum+=slot(r.key,j);
+                            room=max(room,sum);
+                        }
+                    }
+                    if (pooled<INF) dest.put(insert_room(0,room),pooled,z/5,q.n+1);
                     swap(l,dest);
                 }
             }

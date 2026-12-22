@@ -54,3 +54,16 @@ the best survivor and C+1. A better real history has to stay inside C
 from its last re-entry onward. All seeds on step i must use the OLD
 ceiling before that step. Track every decrease. Run exact-oracle,
 small K and whole-road pilots before larger K.
+
+## Keep information about near misses
+
+The K=2,000 hard cutoff allows a 6,265-minute fictitious gain. Test
+a second boundary a fixed number of minutes above the K-th score.
+Keep states up to the inner cutoff exactly as before. In the extra
+strip up to the outer ceiling group initially excluded states by
+(actual excess, credit) and take minimum price and maximum total room
+as a single slot. Beyond the outer ceiling apply last re-entry as
+before. This preserves information from the previous frontier near
+the cutoff without discarding any path that stays inside the ceiling.
+Require zero unrepresented D/E overflows. Test K=1,8 first; compare
+full data to K=2,000 hard clipping and scale up only if promising.
