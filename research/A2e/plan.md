@@ -73,3 +73,15 @@ Only the chosen ceiling changes. Retain all keys under it and recheck
 dominance at actual expansion. This avoids paying for dominated states
 when setting K. Compare the ceiling after the first 50k positions at
 K=50,000 and CPU before committing to a full pass.
+
+## Wider physical test after calibration
+
+The historical 202k gain costs 37 minutes of temporary overspend even
+within the shortest common tight-cut interval. Try A=40 on the entire
+suffix [1173,300000), freezing the groups below 1173 and retaining the
+suffix group count. Both old and new suffix plans must be exactly full.
+Every group uses a multiple of five twos. Therefore the descending
+reassignment theorem needs only ten-unit reservations, with no internal
+cuts or restriction on group span. Compare suffix cost per 10k positions
+with the general A=32 search. Test the packet-only branch on the five
+non-head positive controls and tiny fully packed examples.

@@ -46,6 +46,10 @@ struct Input {
         // a separate final price limit of zero relative to the UB.
         after.resize(n);
         after[0].fill(band);
+#ifdef FULL
+        assert(slack[0]==0 && ub[0]==0);
+        for (int j=1;j<=E+1;++j) after[0][j]=INF/2;
+#endif
         for (int i=1; i<n; ++i)
             for (int j=0; j<=E+1; ++j) {
                 int t=max(0,j-rise[i-1]);
@@ -115,7 +119,12 @@ struct DP {
                 if (x!=20 && slot(k,D-1)) { ++st.width; return; }
                 next[5*(t+1)+after].put(insert_room(k,20-x),val+w,t+1,r.parent);
             };
-            if (q.c[i]==2) {place(1,1); place(2,4);}
+            if (q.c[i]==2) {
+#ifndef FULL
+                place(1,1);
+#endif
+                place(2,4);
+            }
             else place(q.c[i]/5,credit);
         }
 #ifdef REENTRY
