@@ -1,8 +1,11 @@
 # STATE — santa-research checkpoint
 
-Last update: 2026-12-22 (lead, cycle 1 start)
+Last update: 2026-12-23 ~01:45 UTC (lead)
 
 ## Checkpoint
+
+**GLOBAL OPTIMUM CERTIFIED (D14): OPT = 10,245,623,436 = cost of `data/ub_a2b.json`.** Certificate: A2e two-ceiling last-return relaxation (H9) returns LB = UB. Evidence: author proof `research/A2e/proof.md` (A2, Codex); independent proof + implementation reviews G3 (Gemini, ACCEPT-WITH-CONDITIONS; clean-room Python DP bit-identical) and A1e (Claude, no flaw; 51,802 adversarial evaluations, 0 violations); independent full replay E007 (exact aggregate match); UB verified by independent checker. Not machine-checked (no proof assistant).
+
 | Quantity | Value | Evidence level |
 |---|---:|---|
 | Data | `data/santas_list_capacities.json` sha256 1cd1b759…778f, n=300,000, Σc=6,824,638, W=100, L=3 | verified (hash + independent checker) |
@@ -14,19 +17,20 @@ Last update: 2026-12-22 (lead, cycle 1 start)
 | Previous LB (R7 K=8192) | 10,245,620,055 | accepted (D8) |
 | Previous LB (R7 K=2048) | 10,245,617,457 | accepted (D7): replayed E001 (both engines) + A1 full replay; proof audits A1 (Claude) and G1 (Gemini, ACCEPT for all K ≥ 1, part 1 committed before reading A1); adversarial A2 (Codex) 0 overestimates/5,832; not machine-proved |
 | External reference (not adoptable) | 10,245,623,436 (`marco_suson_solution.json`, valid, −40 vs v14) — see E002 | reference only; proves v14 suboptimal |
-| **Gap (accepted)** | **2,139** (UB 10,245,623,436 − LB 10,245,621,297), ≈0.21 ppm | — |
+| **Gap (accepted)** | **0** (certified optimum, D14) | was 2,139 with R7 K=98,304 |
+| Best R7-family LB | 10,245,621,297 (H=4, K=98,304, accepted); 10,245,621,857 (H=5, K=32768, A1d, replay E006 running) | R7 relaxation gap vs OPT ≈ 1,579–2,139 |
 
 ## Active assignments (cycle 1, started 2026-12-22)
 See `assignments/`. Lead agent 10416c47-5707-491d-a5fe-0a3cc27dfb84 (workspace wks_744d5c5a5ce4ffb2). Paseo server srv_zcvAqFf6vuZe.
 
 | ID | Role | Model | Branch / worktree | Agent id | Status |
 |---|---|---|---|---|---|
-| A1 | Theory / fresh eyes | claude-opus-5-5 (Fable 5.2 failed: out of usage credits, 14:04; switched, no artifacts lost) | a1-theory (wks_77ef784db24f2547, ~/.paseo/worktrees/1sbbnlel/a1-theory) | a298963f-0ddb-4878-ae4c-d1269ad22a41 | A1 done+merged (afad59c, 6.5 CPU-min): audit no gap (author-only); H6 K-scaling proposed (confirmed E003). A1b done+merged (f3bc48a, ~34 CPU-min): LB at K=32768 exact on end windows; est. UB slack ≈1,260 (conj.). A1c done+merged (H7 negative). A1d done+merged (H=C=5 +560 provisional). Now A1e: adversarial review of H9 (branch a1e-attack), running |
+| A1 | Theory / fresh eyes | claude-opus-5-5 (Fable 5.2 failed: out of usage credits, 14:04; switched, no artifacts lost) | a1-theory (wks_77ef784db24f2547, ~/.paseo/worktrees/1sbbnlel/a1-theory) | a298963f-0ddb-4878-ae4c-d1269ad22a41 | A1 done+merged (afad59c, 6.5 CPU-min): audit no gap (author-only); H6 K-scaling proposed (confirmed E003). A1b done+merged (f3bc48a, ~34 CPU-min): LB at K=32768 exact on end windows; est. UB slack ≈1,260 (conj.). A1c done+merged (H7 negative). A1d done+merged (H=C=5 +560 provisional). A1e done+merged (no flaw in H9). Idle |
 | A2 | Adversarial exact / review | codex gpt-6.3-astra | a2-adversarial → a2b-window (wks_85049b50de5e95e9) | 127ad075-6872-4061-bf0e-8753bdb80e05 | A2 done+merged (9e8200a, 47 CPU-s); A2b done+merged (d29e8d9, 8.0 CPU-min): **new UB −40**. A2c merged (no gain, F13). A2d scale test (branch a2d-scale @ 6539e27) paused 16:15–18:32 (Codex usage limit); A2d done+merged (no gain). Cycle 3: A2e long-range UB (branch a2e-longrange @ 4ffa502), paused 21:50–23:37 (Codex limit); A2e done+merged: no UB gain; UNREVIEWED claim H9 (LB = UB). Idle |
 | A3 | Set-partitioning LP / dual cert | claude-opus-5-5 | a3-lp → a3b-hybrid (wks_42b5dba449077541) | 9c16a52d-af94-4250-8953-7a4375f7d7fb | A3 done+merged (0bab25d, 6.8 CPU-min; H1 refuted); A3b done+merged (fa45211, 1.9 CPU-min; H5 parked). Idle, released |
 | G1 | Independent R7 proof review | antigravity gemini-4-neon (fixed credits) | g1-review (wks_e65521ff6e52d340) | 5e89cade-3366-42fb-9efd-5c9a78cbaccb | done+merged: ACCEPT all K. Closed |
 | G2 | Short review of F15 (trim optimality) | antigravity gemini-4-neon (fixed credits) | g2-review (wks_f4fa75b84d413f57) | ce14a5b2-8588-4c68-aa28-116ea28a6ca3 | done+merged: F15 refuted. Closed |
-| G3 | Independent proof review of H9 | antigravity gemini-4-neon | g3-review (wks_861c9e0845ca2557) | 9b292df2-7ef7-4fc0-9354-fd79faa7b832 | done+merged: ACCEPT-WITH-CONDITIONS (full replay; met by E007). Idle |
+| G3 | Independent proof review of H9 | antigravity gemini-4-neon | g3-review (wks_861c9e0845ca2557) | 9b292df2-7ef7-4fc0-9354-fd79faa7b832 | done+merged: ACCEPT-WITH-CONDITIONS (met). Closed |
 
 ## Budget (provisional, start_here.md §6)
 ≤3 concurrent specialists; per run ≤5 min wall, 2 CPU, 4 GiB; cycle target ≤30 CPU-min solver work.
@@ -40,7 +44,7 @@ E005 (D10): R7 K=98,304 both engines started 2026-12-22 ~16:40 UTC, ~3–4 h wal
 ## Cycle 3 (overnight 2026-12-22/23, D12 CPU pre-authorized)
 A1d: where/which R7 relaxation loses the remaining ≈2,139. A2e: long-range UB moves. E005 done: K=98,304 accepted (+75). E006 (started ~00:35 UTC): R7 H=C=5 at K=32768 and K=98,304, both engines (4 containers, 1 CPU each; est. 2–8 h).
 
-**Quarantined claim H9** (A2e): two-ceiling relaxation gives LB = UB (optimality). NOT accepted. Reviews: G3 (Gemini), A1e (Claude, adversarial); lead independent replay of split20000 running.
+H9 ACCEPTED (D14). E006: H=5 K=32768 replays (both engines) still running as consistency check; K=98,304 H=5 runs stopped by lead at ~01:40 UTC (no longer decision-relevant).
 
 ## Next action
 Collect E001; collect A1–A3; route strongest claim to independent review; brief Nick.
