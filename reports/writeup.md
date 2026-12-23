@@ -1,0 +1,95 @@
+# Certified optimum for a 300,000-item ordered capacitated partition problem
+
+*Draft write-up, santa-research, 2026-12-23. Every figure has a record in this repository (see `STATE.md`, `BLACKBOARD.md`).*
+
+## 1. Problem
+
+The data are ordered integer sizes c₀,…,c₂₉₉,₉₉₉. Each size is 2 or a positive multiple of 5 that is at most 100, and the total is 6,824,638.
+Partition the indices into groups, each with total size at most W = 100, and minimise
+
+F(P) = Σ_groups (L + 1 + max index), with L = 3.
+
+Groups may interleave arbitrarily. Positions matter, and equal sizes at different positions are distinct items.
+The objective is the delivery time on one road: one round trip per group, travelling out to the farthest house in it.
+
+**Suffix-count identity.** Let B_t be the number of groups whose maximum index is at least t. Then F = L·B₀ + Σ_t B_t, and B_t ≥ ⌈S_t/W⌉, where S_t is the total size of the items from t onward.
+This gives the *volume bound*, 10,245,575,846.
+Any plan's cost exceeds the volume bound by the weighted sum of its *excess* x_t = B_t − ⌈S_t/W⌉.
+
+## 2. Result
+
+**OPT = 10,245,623,436.** The plan `data/ub_a2b.json` (68,247 groups, the minimum possible count) attains it.
+The certificate is described in §4. We inherited a plan costing 10,245,623,476 and a bound of 10,245,617,457, a gap of 6,019. The gap is now 0.
+
+| Milestone | UB | LB | Gap |
+|---|---:|---:|---:|
+| Inherited (santa v14, santai Round 7, K = 2,048) | 10,245,623,476 | 10,245,617,457 | 6,019 |
+| Exact window re-optimisation (A2b) | 10,245,623,436 | — | 5,979 |
+| Round 7 bound, K = 8,192 / 32,768 / 98,304 | — | …620,055 / …621,222 / …621,297 | 3,381 / 2,214 / 2,139 |
+| Round 7 bound, H = C = 5, K = 32,768 | — | 10,245,621,857 | 1,579 |
+| Two-ceiling last-return certificate (A2e) | — | **10,245,623,436** | **0** |
+
+## 3. Upper bound
+
+The incumbent v14 had survived a wide range of local searches. These included windows of up to 28 groups, straddle LNS over 36 groups, beam LNS, CP-SAT, crossover and pair descent.
+
+We then re-optimised windows of about 300 groups (roughly 1,400 indices) exactly:
+- Free the groups whose leader lies in the window.
+- Keep all other groups fixed.
+- Repack the freed items exactly with a residual-capacity DP over reservation paths.
+
+Six windows saved 3 + 4 + 6 + 16 + 8 + 3 = 40 minutes. The window locations came from a diagnostic comparison with an external reference plan, which the owner approved. No content of that plan was used.
+
+Afterwards, sweeps of every 1k and 2k window, aligned and shifted, found no further gain. This is consistent with the plan being optimal.
+
+## 4. Lower bounds
+
+**Round 7 reservation DP (inherited, reviewed).** The DP scans from the far end. Each state records:
+- the excess level (0 to H−1, with an aggregate bucket for H and above);
+- up to ten residual slots, in units of 5 lb;
+- credit for size-2 items, which are bought as 5- or 10-lb "reservations" (an exact change of representation).
+
+Above K states per level, the extra states are pooled into one optimistic state per credit value. The bound is valid for every K and every 3 ≤ H ≤ 5 with C ≤ H. Two independent reviews (Claude, Gemini) and adversarial exact testing (Codex) support this.
+
+At H = 4 the gains from raising K collapsed: +2,598, +1,167, then +75. Diagnosis showed that the binding relaxation at large K is the exit from the aggregate bucket. Raising H to 5 recovered +560. Cheap alternative state-selection rules did not help, even though small counterexamples show that cost ranking is not optimal in general. The family's best value, 10,245,621,857, lies 1,579 below the optimum.
+
+**Two-ceiling last-return certificate (new).** This works relative to the incumbent U.
+- Scan the items. Track every competing reservation path's signed running difference d_i = Σ u_t(e_t − b_t) from U.
+- Prune states whose difference, plus a lookahead lower bound h (or f) on their future peak, exceeds an adaptive price ceiling. There are two ceilings: C for paths without wasted 5-lb capacity, and J ≤ C for paths with it.
+- A pruned real path may come back inside the ceilings. Its **last return** is represented by a *seed*: a single room as large as the path's total slack, priced at (previous ceiling + 1 + step charge), which is no more than the real path's price.
+- A path that ends outside is bounded by J₀ + 1.
+
+This gives F(P) ≥ F(U) + min(J₀ + 1, M). On the canonical data the run gives J₀ = M = 0. The run kept 4.66 × 10⁹ states in total (peak layer 1.41 × 10⁶) and used about 13 CPU-minutes.
+The method succeeds where Round 7 stalls because it never prices a state in absolute terms. It only needs to show that no competitor ever gets cheaper than U, and pruned competitors are accounted for exactly once, at their last return.
+
+## 5. Verification
+
+| Check | By | Result |
+|---|---|---|
+| Plan validity and cost | independent checker (`validation/check.py`) | valid, 10,245,623,436 |
+| Proof review and clean-room Python DP | G3 (Gemini) | accept; bit-identical on 60 cases and on long slices; 41,817 adversarial checks; mutants caught |
+| Proof re-derivation and adversarial attack | A1e (Claude) | no flaw; 51,802 evaluations, about 36,500 with suboptimal incumbents, 0 violations |
+| Full replay | lead (E007) | exact aggregate match |
+| Lean 4 formalisation | A1f/A1g (Claude) | sorry-free, standard axioms only. Proves the cost identities, the abstract last-return theorem, plan→path conversion, and the exact-fill/dominance simulation. `optimality_canonical` assumes only the run-table semantics and the final values |
+| Clean-room C++/Rust reimplementation from the certificate text | A4 (Claude) | *pending* |
+
+**Remaining trust.** The Lean theorem does not inspect the C++ run. It still needs to be shown that the run realises the stated table semantics: zero-room normalisation, lookahead arrays equal to h and f, no dropped transitions, and int64 range. Independent reimplementation addresses this; a formal proof does not.
+
+## 6. Generality (author-only)
+
+On 79 new instances with the same alphabet (1k–300k items, three generating laws), the certificate closed the gap every time. One case first needed a wider search to find the optimal plan. Round 7 closed 13 of the 21 comparable cases.
+
+All 60 (W, L) grid trials also closed. A prototype for general integer sizes using mixed reservations matched exact optima on 122 small cases. There is no worst-case guarantee.
+
+## 7. Negative results worth keeping
+
+- The set-partitioning LP, including suffix cuts, is weaker than Round 7 (928 / 939 vs 941 on the 100-item sample). Its Lagrangian hybrid with Round 7 also gives no gain.
+- Summing per-interval bounds can never beat one global DP pooled at the same cuts.
+- Checking only "LB ≤ UB at every checkpoint" cannot detect unsound pruning. Every DP change needed exact small-instance oracles.
+- Local optimality of every 1k and 2k window was consistent with global optimality here. It was not a proof of it.
+
+## 8. Process
+
+The work used Paseo-coordinated agents from three model families. Authors never reviewed their own claims.
+All computation ran in a network-less Docker sandbox. Every decision is recorded in Git (BLACKBOARD D1–D15, experiments E001–E007).
+Two Codex usage-limit pauses were recovered from committed checkpoints without loss.
