@@ -10,16 +10,25 @@ For positive integer sizes at most W and nonnegative integer L the cost
 is the sum of L+1+max(G) over groups. Scan from the last index to
 zero. The charge at cut i is the number of groups opened so far, with
 weight 1 except for weight L+1 at zero. Use the same weight on excess
-over the suffix volume floor (ceiling of suffix mass divided by W).
+over the suffix volume lower bound V = ceil(suffix mass/W).
 All price differences and thresholds are integral. No property of
 the ordering, randomness, frequency of twos or group count is used.
 
-In H9 a path has waste w, credit c and rooms R in units of five. With
-excess e and volume slack s, the equation becomes
+For H9 assume every size is 2 or a positive multiple of five.
+A path has waste w in original units, c prepaid twos and
+residual rooms R in units of five. Let e be the number of groups
+opened minus V, b the incumbent's corresponding excess, and
+s = W V − suffix mass. Then
 
     5 sum(R) + 2c + w = W e + s.
 
 For W divisible by five, the reservation argument for twos is unchanged.
+For t twos in an old group, use floor(t/5) packets of size 10.
+Remainders 1 and 2 require another 5 units of capacity, and 3 and
+4 require 10. This consumes exactly 5 ceil(2t/5). The old group
+has at least that much room after its ordinary items. The proof
+in the linked certificate assigns twos to these reservations
+without increasing any group maximum.
 Use W/5 units on every opening, and W wherever the code computes slack,
 waste and seed room. A paid path has w > 0, so it still forces positive
 excess whenever s = 0. The two lookaheads project excess down by the

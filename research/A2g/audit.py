@@ -21,12 +21,11 @@ rows=paired(True,False)
 assert [{k:str(v) for k,v in r.items()} for r in rows]==[
     {k:v for k,v in r.items() if v} for r in table('paired')]
 pairs=index(rows,key)
-assert required<=pairs.keys()
-assert all(k[2]==300000 for k in pairs.keys()-required)
+assert pairs.keys()==required|{('fixed',SEED,300000,100,3)}
 assert {k[:3] for k in required if k[3]==100}==set(index(table('r7_values'),
        lambda r:(r['kind'],int(r['seed']),int(r['n']))))
 assert {k for k,r in pairs.items() if 'r7' in r}=={k for k in required if k[3]==100}
-assert set(index(table('strong'),key))=={k for k,r in pairs.items() if r['gap'] and k in required}
+assert set(index(table('strong'),key))=={k for k,r in pairs.items() if r['gap']}
 origins=index(table('origins'),lambda r:r['spec'])
 assert len(origins)==len(pairs)
 for k,r in pairs.items():
@@ -34,9 +33,12 @@ for k,r in pairs.items():
     assert int(t['price'])==-r['gap']
     assert int(t['from_empty'])+int(t['from_seed'])+int(t['fallback'])>0
 bench=index(table('official'),lambda r:r['kind'])
-assert set(bench)==set(KINDS)
+restart=index(table('resume'),lambda r:r['kind'])
+assert set(bench)==set(restart)==set(KINDS)
 for kind,x in bench.items():
     assert int(x['lower'])==pairs[kind,SEED,1000,100,3]['r7']
+    for L in [0,1,3,10]:
+        assert int(restart[kind]['L'+str(L)])==pairs[kind,SEED,1000,100,L]['r7']
 control=index(table('constant'),lambda r:(r['kind'],SEED,int(r['n']),100,3))
 assert control.keys()=={k for k in primary if k[2]<100000}
 for k,r in control.items():
@@ -49,11 +51,11 @@ assert all(r['rc']=='0' and Decimal(r['wall_s'])<=300 for r in jobs)
 assert number(jobs,'cpu_s')<=10800
 print(len(jobs),'jobs',number(jobs,'cpu_s'),'CPU seconds',number(jobs,'wall_s'),'summed wall')
 for n,group in sorted(groups_by(rows,'n').items(),key=lambda p:int(p[0][0])):
-    for g in (group,[r for r in group if r['W']==100 and r['L']==3]):
+    main=[r for r in group if r['W']==100 and r['L']==3]
+    for g in ([main] if main==group else [group,main]):
         for m in ('h9','r7'):
             p=[r for r in g if m in r]
             if not p:continue
             gaps=[r['gap' if m=='h9' else 'r7gap'] for r in p]
             final=[r['final_'+m+'_gap'] for r in p]
             print(*n,m,len(p),gaps.count(0),final.count(0),'remaining',sorted(x for x in final if x))
-        if g==group and len(group)==sum(r['W']==100 and r['L']==3 for r in group):break

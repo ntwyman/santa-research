@@ -131,6 +131,7 @@ The short control and the separate full-length follow-up use
 
 ```sh
 sh "$d/run.sh" constant 'sh research/A2e/relax.sh -DSPLIT -DPRESSURE && LIMIT=20000 python research/A2e/seed_test.py && python research/A2g/ablation.py'
+sh "$d/run.sh" resume 'python research/A2g/resume.py'
 sh "$d/run.sh" primal300 'sh research/A2g/build.sh beam && python research/A2g/upper.py fixed:20261223:300000:100:3:384:4096:3000'
 sh "$d/series.sh" big fixed 5 fixed-20261223-300000-100-3-384-4096-3000
 ```
@@ -155,6 +156,9 @@ sh "$d/series.sh" big fixed 5 fixed-20261223-300000-100-3-384-4096-3000
   high end. [r7_values.csv](r7_values.csv) gives standalone values and
   CPU within the current invocation at a nested endpoint.
   [official.csv](official.csv) contains the three original comparisons.
+  [resume.csv](resume.csv) records a second check. Force R7 to save at
+  300 and 700 items and reload for the next process. The three 1,000
+  item endpoints match the uninterrupted values for all four L.
 * [paired.csv](paired.csv) joins by law, seed, length, W and L.
   `gap` and `r7gap` subtract the respective lower bounds from the
   original checked UB. The `final_*` gaps use the best scored plan after
