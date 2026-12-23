@@ -61,7 +61,7 @@ int main(int argc, char** argv) {
     { int s = 0; for (int i = n - 1; i >= 0; i--) { rise[i] = c[i] > s; s += 100 * rise[i] - c[i]; slackAfter[i] = s; } }
     auto h = [&](int i, int e) -> long long { // sum_{t=a}^{i-1} max(0, e - R(t,i))
         long long res = 0; int R = 0;
-        for (int pos = i - 1; pos >= a; pos--) { R += rise[pos]; if (R >= e) break; res += e - R; }
+        for (int pos = i - 1; pos >= a; pos--) { R += rise[pos]; if (R >= e) break; res += (long long)(e - R) * ((pos == a && ULAST >= 0) ? ULAST : 1); }
         return res;
     };
     vector<St> cur{{Key{}, 0, 0, 0}}, nxt;
