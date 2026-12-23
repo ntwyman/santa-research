@@ -8,7 +8,7 @@ OUT=$1; EXTRA=$2; shift 2
 for TAG in "$@"; do
   A="$EXTRA"; [ -f "$OUT/in/$TAG.args" ] && A="$A $(cat "$OUT/in/$TAG.args")"
   while :; do
-    CPUS=1 compute/run.sh "$PWD" "$OUT" "/out/cert --input /out/in/$TAG.in --ckpt /out/ck/$TAG.ckpt --csv /out/csv/$TAG.csv --cpu-limit 240 $A" >> "$OUT/log/$TAG.log" 2>&1
+    CPUS=1 compute/run.sh "$PWD" "$OUT" "/out/cert --input /out/in/$TAG.in --ckpt /out/ck/$TAG.ckpt --csv /out/csv/$TAG.csv --cpu-limit 240 --wall-limit 200 $A" >> "$OUT/log/$TAG.log" 2>&1
     rc=$?
     [ $rc -eq 3 ] && continue
     echo "$TAG rc=$rc $(tail -1 "$OUT/log/$TAG.log")" >> "$OUT/results.txt"

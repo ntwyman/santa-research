@@ -186,7 +186,7 @@ struct Params {
   std::vector<std::pair<ll, ll>> Ksched;  // (K, threshold): K applies for i >= threshold
   bool dominance = true, exactfill = true;
   std::string input, ckpt, csv;
-  double cpu_limit = 1e18;
+  double cpu_limit = 1e18, wall_limit = 250;
   long stop_at = -1;  // stop (and checkpoint) once the table at this cut is built
   int trace = 0;
   long every = 0;       // also write block rows every this many cuts
@@ -242,6 +242,7 @@ int main(int argc, char** argv) {
     else if (s == "--ckpt") P.ckpt = nxt();
     else if (s == "--csv") P.csv = nxt();
     else if (s == "--cpu-limit") P.cpu_limit = atof(nxt().c_str());
+    else if (s == "--wall-limit") P.wall_limit = atof(nxt().c_str());
     else if (s == "--stop-at") P.stop_at = atol(nxt().c_str());
     else if (s == "--trace") P.trace = atoi(nxt().c_str());
     else if (s == "--every") P.every = atol(nxt().c_str());
@@ -424,6 +425,7 @@ int main(int argc, char** argv) {
 
   while (cut > 0) {
     if (cpu_now() - t0 > P.cpu_limit) break;
+    if (std::chrono::duration<double>(std::chrono::steady_clock::now() - wall0).count() > P.wall_limit) break;
     if (P.stop_at >= 0 && cut <= P.stop_at) break;
     const long i = cut - 1;  // process item i: cut i+1 -> cut i
     const ll ui = u(i), bi = b[i], ri = r[i], si = s[i];
