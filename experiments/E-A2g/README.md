@@ -1,0 +1,128 @@
+# E-A2g · Transfer of the split ceiling bound
+
+**Hypothesis.** A bounded beam on physical groups can supply an incumbent
+close enough for the reviewed H9 settings to certify optimality on new
+samples from the same alphabet. Compare closure, gap and resources with
+R7. Probe sensitivity to the input law, length, capacity W and loading L.
+See the [design and amendments](../../research/A2g/plan.md),
+[results](../../research/A2g/README.md) and
+[scope of the argument](../../research/A2g/general.md). All new large
+results are **author-only**, including equalities.
+
+## Inputs and objective
+
+Base revision `dc32a96e43a53e8ce41c75ff5aeed6680d4a4fd3`. Core drivers
+are from `fec541e` (data/R7), `77ec1a4` (UB, adapter), `3c86860` (H9,
+tests), `e4fccc9` (matrix), `1f1583a` (mixed), `3ca934d` (control) and
+`13d7bce` (retries). Use the final branch tree for collection and audit.
+Only the histogram of the repository input is used. Hashes cover source,
+data, witness identities and result tables as described below.
+
+Each trial is standalone, with zero-based indices and objective
+sum of L+1+max(group) in minutes. No offset. Use the volume reference
+sum of ceil(suffix mass/W) over all nonempty suffixes plus L times the
+full-set ceiling. [data.py](../../research/A2g/data.py) uses Python
+Random(10·seed+j) with j=0,1,2 respectively.
+
+* **fixed** shuffles the increments between cumulative histograms
+  at 1k, 10k, 100k, 300k as applicable. Use largest remainders for
+  each target, break ties by increasing size.
+* **iid** uses weighted draws with replacement from sorted sizes.
+* **runs** starts with fresh weighted draws as above. After the first,
+  copy the previous emitted item instead with probability 1/5, using
+  independent Random(100·seed+17) and randrange(5).
+
+Reverse the result before solving. The high-index end is common
+within one law and seed, so lengths are nested. W=100, L=3 for the
+main series, seed 20261223 through 100k and 20261224/25 through 10k.
+For the first seed at 1k cross W in {90,95,100,105,110} with L in
+{0,1,3,10}, reusing the main point. R7 applies to W=100 only.
+
+## Exact settings and checks
+
+[beam.cpp](../../research/A2g/beam.cpp) uses D=23, E=14, tracks
+unmerged physical rooms and traceback, and ranks by excess cost plus
+the future excess assuming openings can wait until forced by volume.
+Break ties by packed rooms and layer. Keep 384 keys overall above
+index 2999, using only reservations for five twos there. At i<3000
+also allow pairs and keep 4096. For residual H9 gaps, retry with
+1536/12288 and switch at i<6000, retaining the original H9 price.
+Each plan is scored by `tools/oracle/exact.py::score` for exact cover,
+capacity and objective. Also check the profile against volume.
+The trusted canonical checker is unchanged and is not used on generated
+instances.
+
+For W=100, L=3 use unmodified `research/A2e/road.cpp`,
+`-DREENTRY -DSPLIT -DPRESSURE -DTAIL`, D=23, E=14, A=36, growth one
+at indices divisible by eight and zero otherwise. Paid K is 20,000,
+200,000 below index 16,000 and 1,000,000 below index 1173.
+The clean class has no K limit. See the
+[reviewed argument](../../research/A2e/certificate.md). For other
+parameters [adapt.py](../../research/A2g/adapt.py) substitutes W and
+the terminal weight L+1 in a temporary source. The control omits
+`-DTAIL` on original settings, keeping K=20,000 throughout.
+Require terminal coverage and zero dropped transitions.
+A signed terminal price is added to the **first** UB. A new feasible
+UB can close a gap without rerunning the bound.
+
+[R7 driver](../../research/A2g/r7.py) instruments
+`tools/r7/levels.cpp` at K=32768, H=C=5. Each batch persists the
+ordered state rows of all layers and the far table, count, mass,
+slack and base. Hash scratch is unused when reading a frontier, then
+cleared before reusing it as a destination. Each layer can hold
+K+4 rows after trimming (fewer than K strictly cheaper plus up to five
+credit values). Fits and openings for one destination come from one
+source layer each. Even allowing both packet choices, ten fits, one
+opening and six far returns, 22·(K+4)+6 fits in the reduced 2^20 slots.
+This change affects memory and timing. Hash collisions still compare
+full keys, with traversal in insertion order. No change to transitions
+or trim.
+
+Charge unit weights throughout R7. At any endpoint take the volume
+reference above plus min over e of (minimum unit-weight excess cost
+in layer e + L·e), including the far class at e=5. This restores the
+standalone weight L+1. All entries in a layer receive the same
+surcharge at termination and trim preserves that layer's minimum.
+Unit weights allow continuation to the next length. Check the three
+1k, L=3 endpoints against the original executable and check all four
+L values through length 12 against the subset oracle. Times at nested
+endpoints must never be summed for budget accounting.
+
+## Replay
+
+Use the repository root of a fresh checkout, pinned local image
+`santa-research-compute:1` and an initially absent
+`experiments/E-A2g/local`. [run.sh](../../research/A2g/run.sh)
+wraps `compute/run.sh` with CPUS=1, MEM=2g, default 300 s wall and
+no network. At most three streams ran concurrently. The following
+equivalent serial order avoids overlap. Loop counts are maxima,
+with early stop on completion. If a loop ends before the endpoint,
+repeat that loop with a new CPU allowance. Do not reuse old local
+plans or binary frontiers across builds.
+
+```sh
+set -eu
+d=research/A2g
+sh "$d/run.sh" r7check 'python research/A2g/r7.py build && clang++ -O3 -std=c++17 /tmp/r7.cpp -o /tmp/r7 && clang++ -O3 -std=c++17 tools/r7/levels.cpp -o /tmp/official && python research/A2g/r7check.py'
+sh "$d/run.sh" tiny 'sh research/A2g/build.sh beam && sh research/A2g/build.sh adapt && python research/A2g/tiny.py'
+sh "$d/run.sh" mixed 'python research/A2g/mixed.py'
+sh "$d/run.sh" primal1 'sh research/A2g/build.sh beam && python research/A2g/upper.py fixed,iid,runs:20261223:1000,10000,100000:100:3:384:4096:3000'
+set --
+for n in 1000 10000 100000; do
+  for kind in fixed iid runs; do
+    set -- "$@" "$kind-20261223-$n-100-3-384-4096-3000"
+  done
+done
+sh "$d/series.sh" main fixed 12 "$@"
+for kind in fixed iid runs; do
+  sh "$d/r7.sh" "$kind" 20261223 100000 13
+done
+sh "$d/run.sh" widen1 'sh research/A2g/build.sh beam && python research/A2g/strengthen.py iid-20261223-100000-100-3-1536-12288-6000'
+sh "$d/matrix.sh" grid 4
+sh "$d/matrix.sh" rep 6
+for seed in 20261224 20261225; do
+  for kind in fixed iid runs; do
+    sh "$d/r7.sh" "$kind" "$seed" 10000 3
+  done
+done
+```
