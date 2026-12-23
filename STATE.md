@@ -4,7 +4,7 @@ Last update: 2026-12-23 ~01:45 UTC (lead)
 
 ## Checkpoint
 
-**GLOBAL OPTIMUM CERTIFIED (D14): OPT = 10,245,623,436 = cost of `data/ub_a2b.json`.** Certificate: A2e two-ceiling last-return relaxation (H9) returns LB = UB. Evidence: author proof `research/A2e/proof.md` (A2, Codex); independent proof + implementation reviews G3 (Gemini, ACCEPT-WITH-CONDITIONS; clean-room Python DP bit-identical) and A1e (Claude, no flaw; 51,802 adversarial evaluations, 0 violations); independent full replay E007 (exact aggregate match); UB verified by independent checker. Not machine-checked (no proof assistant).
+**GLOBAL OPTIMUM CERTIFIED (D14): OPT = 10,245,623,436 = cost of `data/ub_a2b.json`.** Certificate: A2e two-ceiling last-return relaxation (H9) returns LB = UB; self-contained statement `research/A2e/certificate.md` (reviewed version: `proof.md`). Evidence: author proof `research/A2e/proof.md` (A2, Codex); independent proof + implementation reviews G3 (Gemini, ACCEPT-WITH-CONDITIONS; clean-room Python DP bit-identical) and A1e (Claude, no flaw; 51,802 adversarial evaluations, 0 violations); independent full replay E007 (exact aggregate match); UB verified by independent checker. Not machine-checked (no proof assistant).
 
 | Quantity | Value | Evidence level |
 |---|---:|---|
