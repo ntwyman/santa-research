@@ -182,7 +182,8 @@ theorem step_obligation {n : ℕ} {a : ℕ → ℕ} {r s : ℕ → ℤ} (D : Dat
 
 /-- **Seed semantics (what the search must implement).** For every cut `i < n`, excess `e ≥ 0` in the return range,
 credit `c ≤ 4`, with `T = 100e + s_i − 2c`: a clean single-room seed `T/5` at price `C_{i+1} + 1 + u_i(e − b_i)`
-when `5 ∣ T`, `T ≥ 0`, and a paid single-room seed `⌊(T−1)/5⌋` at price `J_{i+1} + 1 + u_i(e − b_i)` when `T > 0`. -/
+when `5 ∣ T`, `T ≥ 0`, and a paid single-room seed `⌊(T−1)/5⌋` at price `J_{i+1} + 1 + u_i(e − b_i)` when `T > 0`.
+Seed waste is the value implied by the slack identity (`0` clean, `T − 5v ∈ [1,5]` paid), as in the C++ keys. -/
 def SeedSem (D : Data) (s : ℕ → ℤ) (Gen : ℕ → Set (SState × ℤ)) : Prop :=
   ∀ i < D.n, ∀ (e : ℤ) (c : ℕ), 0 ≤ e → c ≤ 4 →
     (e < D.b i ∨ (e = D.b i ∧ (D.C (i + 1) < D.C i ∨ D.g i = 1))) →
@@ -190,7 +191,7 @@ def SeedSem (D : Data) (s : ℕ → ℤ) (Gen : ℕ → Set (SState × ℤ)) : P
       (⟨e, c, v ::ₘ 0, 0⟩, D.C (i + 1) + 1 + D.u i * (e - D.b i)) ∈ Gen i) ∧
     (∀ v : ℕ, 0 < 100 * e + s i - 2 * c → (5 * v : ℤ) ≤ 100 * e + s i - 2 * c - 1 →
       100 * e + s i - 2 * c - 1 < 5 * v + 5 →
-      (⟨e, c, v ::ₘ 0, 1⟩, D.J (i + 1) + 1 + D.u i * (e - D.b i)) ∈ Gen i)
+      (⟨e, c, v ::ₘ 0, (100 * e + s i - 2 * c - 5 * v).toNat⟩, D.J (i + 1) + 1 + D.u i * (e - D.b i)) ∈ Gen i)
 
 /-- **`H_seed` holds** for a concrete path under the seed semantics. -/
 theorem seed_obligation {n : ℕ} {a : ℕ → ℕ} {r s : ℕ → ℤ} (D : Data) (hn : D.n = n)
@@ -227,8 +228,12 @@ theorem seed_obligation {n : ℕ} {a : ℕ → ℕ} {r s : ℕ → ℤ} (D : Dat
     have hvR : (π.st i).R.sum ≤ ((T - 1) / 5).toNat := by
       have : ((π.st i).R.sum : ℤ) ≤ (((T - 1) / 5).toNat : ℤ) := by rw [hv]; exact hle
       exact_mod_cast this
-    refine ⟨⟨(π.st i).e, (π.st i).c, ((T - 1) / 5).toNat ::ₘ 0, 1⟩, ?_, dom_seed hvR (by simp [hw]),
-      le_rfl, by simp [clsOf, hw]⟩
+    have hwpos : (T - 5 * (((T - 1) / 5).toNat : ℤ)).toNat ≠ 0 := by
+      rw [hv]; intro h0; rw [Int.toNat_eq_zero] at h0; omega
+    refine ⟨⟨(π.st i).e, (π.st i).c, ((T - 1) / 5).toNat ::ₘ 0, (T - 5 * (((T - 1) / 5).toNat : ℤ)).toNat⟩, ?_,
+      dom_seed hvR ⟨fun h => absurd h hwpos, fun h => absurd h hw⟩, le_rfl, ?_⟩
+    swap
+    · unfold clsOf; rw [decide_eq_decide]; exact ⟨fun _ => hw, fun _ => hwpos⟩
     have hmem := hseeds.2 ((T - 1) / 5).toNat hTpos (by rw [hv]; omega) (by rw [hv]; omega)
     simpa [seedBase, hw] using hmem
 
