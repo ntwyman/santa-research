@@ -31,3 +31,22 @@ Use single-core jobs, 300 s wall limit, up to 3 concurrent jobs and
 10,800 CPU-s total including builds and failures. Record solver RSS
 and timings, and separate the costs of overlapping work. Skip 300k
 if the large paired comparison alone uses most of the budget.
+
+## Follow-ups after the first 10k controls
+
+R7 reproduced the official small values with all four endpoint loading
+costs available from a single stream. The 10k fixed and iid bounds are
+6 and 4 short of the independently scored plans, with H9 at equality.
+The 1k checks so far are ties. Use the baseline 384 clean / 4,096
+unrestricted beam states (transition at 3,000) throughout. Compare
+the full 5 x 4 capacity/loading grid on the 1k primary input of each
+law. Run two more seeds per family at 1k and 10k. Prioritize the
+original H9 for all, and pair the three 100k streams with R7 first.
+If enough compute remains, test transfer with the paid limit held
+at 20k even on short instances. This probes why the first two 10k
+runs took about 95 s each. Report that ablation separately.
+
+In these tests 100k of R7 alone projects to about 2,100 CPU-s.
+A single 300k comparison at that rate costs more than half the CPU
+allocation. Do not count a cheaper, unpaired experiment as an R7
+comparison. More short replications have priority.

@@ -7,7 +7,7 @@ certificate](../A2e/certificate.md) concerns one particular input.
 ## What changes with the instance
 
 For positive integer sizes at most W and nonnegative integer L the cost
-is the sum of (L+1+\max G) over groups. Scan from the last index to
+is the sum of L+1+max(G) over groups. Scan from the last index to
 zero. The charge at cut i is the number of groups opened so far, with
 weight 1 except for weight L+1 at zero. Use the same weight on excess
 over the suffix volume floor (ceiling of suffix mass divided by W).
