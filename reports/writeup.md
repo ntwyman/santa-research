@@ -71,9 +71,9 @@ The method succeeds where Round 7 stalls because it never prices a state in abso
 | Proof re-derivation and adversarial attack | A1e (Claude) | no flaw; 51,802 evaluations, about 36,500 with suboptimal incumbents, 0 violations |
 | Full replay | lead (E007) | exact aggregate match |
 | Lean 4 formalisation | A1f/A1g (Claude) | sorry-free, standard axioms only. Proves the cost identities, the abstract last-return theorem, plan→path conversion, and the exact-fill/dominance simulation. `optimality_canonical` assumes only the run-table semantics and the final values |
-| Clean-room C++/Rust reimplementation from the certificate text | A4 (Claude) | *pending* |
+| Clean-room C++ reimplementation from the certificate text only | A4 (Claude) | **final 0** on the full data with zero dropped transitions; identical peak layer, merges and J₀; total states within 1.9% (paid-key details are unspecified in the text); 0 overestimates in 15,562 small runs |
 
-**Remaining trust.** The Lean theorem does not inspect the C++ run. It still needs to be shown that the run realises the stated table semantics: zero-room normalisation, lookahead arrays equal to h and f, no dropped transitions, and int64 range. Independent reimplementation addresses this; a formal proof does not.
+**Remaining trust.** The Lean theorem does not inspect the C++ run. It still needs to be shown that the run realises the stated table semantics: zero-room normalisation, lookahead arrays equal to h and f, no dropped transitions, and int64 range. The independent clean-room reimplementation, written by a different model family, reaches the same final value. That covers implementation error in either program, unless both programs share the same misreading of the text. Two deliberate one-off bugs (a clean seed overpriced by 1, and dropping −g in f) were not caught by small tests. Those two points rest on the proof, the Lean definitions and code reading.
 
 ## 6. Generality (author-only)
 
