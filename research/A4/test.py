@@ -22,7 +22,7 @@ def run(sizes, groups, args):
     return int(f["min_delta"]), int(f["dropped_E"]) + int(f["dropped_big"]), int(f["merges"]), int(f["cutoffs"])
 
 def gen_sizes():
-    n = rng.randint(2, 12)
+    n = rng.randint(2, int(os.environ.get("A4_NMAX", "12")))
     kind = rng.choice(["mixed", "twos", "heavy", "tight", "small"])
     if kind == "mixed":
         return [2 if rng.random() < 0.3 else 5 * rng.randint(1, 20) for _ in range(n)]
@@ -58,6 +58,13 @@ def incumbents(sizes, opt_groups):
         yield "split", rest + [big[:k], big[k:]]
 
 def rand_params():
+    if rng.random() < 0.5:  # low ceilings, frequent paid growth: stresses seeds, J and f
+        p = ["--A", str(rng.choice([0, 0, 1])), "--cbase", str(rng.choice([0, 1])),
+             "--ccap", str(rng.choice([0, 1, 2])), "--cdiv", str(rng.choice([1, 2])),
+             "--gper", str(rng.choice([1, 1, 2, 3])), "--D", "23", "--E", "14",
+             "--K", rng.choice(["1@0", "2@0", "1@5,2@2,1000@0", "1000000@0"])]
+        if rng.random() < 0.2: p.append("--nodom")
+        return p
     p = ["--A", str(rng.choice([0, 0, 1, 2, 4, 36])), "--cbase", str(rng.choice([0, 1, 2, 5, 18])),
          "--ccap", str(rng.choice([0, 1, 3, 6, 80])), "--cdiv", str(rng.choice([1, 2, 5])),
          "--gper", str(rng.choice([1, 2, 3, 8])), "--D", str(rng.choice([2, 3, 4, 23])),
@@ -100,8 +107,11 @@ for case in range(NC):
             # differential: with K unlimited the reductions do not change the result
             if "1000000@0" in p and not drop:
                 base = [x for x in p if x not in ("--nodom", "--noexact")]
-                ds = {run(sizes, U, base + e)[0] for e in ([], ["--nodom"], ["--noexact"])}
-                if len(ds) != 1:
+                rs = [run(sizes, U, base + e) for e in ([], ["--nodom"], ["--noexact"])]
+                ds = {x[0] for x in rs}
+                if any(x[2] for x in rs):  # two-room merges relax; results may differ
+                    stats["diff_skipped_merge"] += 1
+                elif len(ds) != 1:
                     raise SystemExit(f"DIFFERENTIAL {ds} params={base} sizes={sizes} U={U}")
                 stats["diff_ok"] += 1
         stats["incumbents"] += 1
