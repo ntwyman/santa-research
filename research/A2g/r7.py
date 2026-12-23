@@ -5,8 +5,9 @@ from data import *
 
 def build():
     text=Path('tools/r7/levels.cpp').read_text()
-    # 2 * (10 fits + 1 opening) per old layer member plus five far returns.
-    # Maximum size 22*(32768+4)+5 < 2^20. Keep equality and order unchanged.
+    # Incoming fits and openings each use one source layer. There are at
+    # most six far returns (two from zero credit on an uncovered two).
+    # Maximum size 22*(32768+4)+6 < 2^20. Keep equality and order unchanged.
     text=text.replace('64*(width+8)','32*(width+8)-256')
     text=text.replace('#include <algorithm>','#include <algorithm>\n#include <fstream>\n#include <ctime>\n#include <string>')
     text=text.replace(' for(int i=n-1;i>=0;i--){','''
