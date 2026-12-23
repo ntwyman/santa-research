@@ -51,7 +51,7 @@ H9 ACCEPTED (D14). E006 done: H=5 K=32768 = 10,245,621,857 on both engines (≤ 
 Budget (lead-set, within owner instruction): ≤ 6 CPU-h total. Follow-up 1 (certificate.md) done (A2f, unreviewed text → reviewed by A4 as spec).
 | ID | Task | Model | Branch | Agent | Status |
 |---|---|---|---|---|---|
-| A1f | Lean 4 formalisation (problem, identity, abstract last-return theorem, instantiation) | Opus | a1f-lean | a298963f-0ddb-4878-ae4c-d1269ad22a41 | stage 1–3 merged (F19); continuing A1g: conversion + exchange lemmas |
+| A1f | Lean 4 formalisation (problem, identity, abstract last-return theorem, instantiation) | Opus | a1f-lean | a298963f-0ddb-4878-ae4c-d1269ad22a41 | A1f+A1g merged (F19, F20): Lean end-to-end theorem `optimality_canonical`, conditional only on run-table semantics. Idle |
 | A4 | Clean-room full-scale reimplementation from certificate.md (≤2 CPU-h) | Opus | a4-cleanroom (wks_f2d5ce7836233e36) | e4bcfce8-89a4-47a6-b54e-4bcc1cd6407f | running |
 | A2g | Generality: new instances, other parameters, general sizes (≤3 CPU-h) | Codex | a2g-general | 127ad075-6872-4061-bf0e-8753bdb80e05 | running |
 Write-up: lead drafts after results.
