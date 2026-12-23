@@ -258,4 +258,183 @@ lemma used_le (P : Plan I) (hW : I.W = 100) (hcan : Canon I) {G : ℕ} (hG : G <
   have := group_fits P hW hcan hG hl
   unfold used; omega
 
+/-! ## Relations between consecutive cuts -/
+
+lemma m2_succ (I : Inst) {i : ℕ} (hi : i < I.n) : m2 I i = m2 I (i + 1) + (if I.c i = 2 then 1 else 0) := by
+  unfold m2
+  by_cases h2 : I.c i = 2
+  · have : (range I.n).filter (fun j => I.c j = 2 ∧ i ≤ j) =
+        insert i ((range I.n).filter (fun j => I.c j = 2 ∧ i + 1 ≤ j)) := by
+      ext j; simp only [mem_filter, mem_range, mem_insert]; constructor
+      · rintro ⟨h1, h3, h4⟩; by_cases hj : j = i
+        · exact Or.inl hj
+        · exact Or.inr ⟨h1, h3, by omega⟩
+      · rintro (rfl | ⟨h1, h3, h4⟩)
+        · exact ⟨hi, h2, le_rfl⟩
+        · exact ⟨h1, h3, by omega⟩
+    rw [this, card_insert_of_notMem (by simp)]; simp [h2]
+  · have : (range I.n).filter (fun j => I.c j = 2 ∧ i ≤ j) = (range I.n).filter (fun j => I.c j = 2 ∧ i + 1 ≤ j) := by
+      ext j; simp only [mem_filter, mem_range]; constructor
+      · rintro ⟨h1, h3, h4⟩; refine ⟨h1, h3, ?_⟩; rcases Nat.eq_or_lt_of_le h4 with h | h
+        · subst h; exact absurd h3 h2
+        · omega
+      · rintro ⟨h1, h3, h4⟩; exact ⟨h1, h3, by omega⟩
+    rw [this]; simp [h2]
+
+lemma kb_eq (P : Plan I) {i i' : ℕ} (h : m2 I i = m2 I i') : kb P i = kb P i' := by
+  apply le_antisymm
+  · exact Nat.find_min' _ (h ▸ kb_spec P i')
+  · exact Nat.find_min' _ (h ▸ kb_spec P i)
+
+lemma Dp_const (P : Plan I) {k : ℕ} (hk : (RL P).length ≤ k) : Dp P k = Dp P (RL P).length := by
+  rw [Dp_total P hk, Dp_total P le_rfl]
+
+/-- Covered two: the purchases do not change. -/
+lemma kb_covered (P : Plan I) {i : ℕ} (hm : m2 I i = m2 I (i + 1) + 1)
+    (hc : m2 I (i + 1) < Dp P (kb P (i + 1))) : kb P i = kb P (i + 1) := by
+  apply le_antisymm
+  · exact Nat.find_min' _ (by rw [hm]; omega)
+  · exact Nat.find_min' _ (le_trans (by omega) (kb_spec P i))
+
+/-- Uncovered two: exactly one more reservation is bought, and it exists. -/
+lemma kb_buy (P : Plan I) {i : ℕ} (hm : m2 I i = m2 I (i + 1) + 1)
+    (hc : Dp P (kb P (i + 1)) = m2 I (i + 1)) :
+    kb P (i + 1) < (RL P).length ∧ kb P i = kb P (i + 1) + 1 := by
+  have hlen : kb P (i + 1) < (RL P).length := by
+    by_contra hlt; push Not at hlt
+    have h1 := kb_spec P i
+    have h2 : Dp P (kb P i) ≤ Dp P (kb P (i + 1)) := by
+      rcases le_total (kb P i) (kb P (i + 1)) with h | h
+      · exact Dp_mono P h
+      · rw [Dp_const P (le_trans hlt h), Dp_const P hlt]
+    omega
+  refine ⟨hlen, le_antisymm ?_ ?_⟩
+  · exact Nat.find_min' _ (by rw [Dp_succ P hlen]; have := dlv_pos ((RL P)[kb P (i + 1)]).2; omega)
+  · by_contra hlt; push Not at hlt
+    have h1 := kb_spec P i
+    have h2 := Dp_mono P (show kb P i ≤ kb P (i + 1) by omega)
+    omega
+
+lemma credit_le4 (P : Plan I) (i : ℕ) : Dp P (kb P i) - m2 I i ≤ 4 := by
+  rcases Nat.eq_zero_or_pos (kb P i) with h | h
+  · rw [h]; simp [Dp]
+  · have hlt := kb_min P i (show kb P i - 1 < kb P i by omega)
+    rcases Nat.lt_or_ge (kb P i - 1) (RL P).length with hl | hl
+    · have := Dp_succ P hl
+      rw [show kb P i - 1 + 1 = kb P i by omega] at this
+      have := dlv_le ((RL P)[kb P i - 1]).2
+      omega
+    · have := Dp_const P hl
+      have := Dp_const P (show (RL P).length ≤ kb P i by omega)
+      omega
+
+/-- Take one more element: the list grows by `RL[k]`. -/
+lemma take_succ_RL (P : Plan I) {k : ℕ} (hk : k < (RL P).length) :
+    (RL P).take (k + 1) = (RL P).take k ++ [(RL P)[k]] := by
+  rw [List.take_add_one, List.getElem?_eq_getElem hk]; rfl
+
+/-! ## Closed-form states -/
+
+open Classical in
+/-- Group `G` is open at cut `i`: it has an ordinary item at `≥ i` or a reservation bought by cut `i`. -/
+def isOpen (P : Plan I) (i G : ℕ) : Prop :=
+  (∃ j ∈ group P G, i ≤ j ∧ I.c j ≠ 2) ∨ (∃ p ∈ (RL P).take (kb P i), p.1 = G)
+
+open Classical in
+noncomputable def openSet (P : Plan I) (i : ℕ) : Finset ℕ := (leaders P).filter (isOpen P i)
+
+/-- The state of the reservation path at cut `i`. -/
+noncomputable def cst (P : Plan I) (i : ℕ) : SState :=
+  ⟨((openSet P i).card : ℤ) - V I i, Dp P (kb P i) - m2 I i,
+   (openSet P i).val.map (fun G => 20 - used P G i),
+   (((RL P).take (kb P i)).filter (fun p => !p.2)).length⟩
+
+lemma used_zero (P : Plan I) {i G : ℕ} (h : ¬ isOpen P i G) : used P G i = 0 := by
+  unfold isOpen at h; push Not at h
+  unfold used ordU resU
+  have h1 : (group P G).filter (fun j => i ≤ j ∧ I.c j ≠ 2) = ∅ := by
+    ext j; simp only [mem_filter, Finset.notMem_empty, iff_false, not_and]
+    intro hj hij; simpa using h.1 j hj hij
+  have h2 : ((RL P).take (kb P i)).filter (fun p => decide (p.1 = G)) = [] := by
+    rw [List.filter_eq_nil_iff]; intro p hp; simpa using h.2 p hp
+  rw [h1, h2]; simp
+
+lemma map_update {s : Finset ℕ} {f g : ℕ → ℕ} {G : ℕ} (hG : G ∈ s) (hfg : ∀ x ∈ s, x ≠ G → g x = f x) :
+    s.val.map g = (g G) ::ₘ ((s.val.map f).erase (f G)) := by
+  have hs : s.val = G ::ₘ (s.erase G).val := by
+    rw [Finset.erase_val, Multiset.cons_erase (Finset.mem_val.mpr hG)]
+  rw [hs, Multiset.map_cons, Multiset.map_cons, Multiset.erase_cons_head]
+  congr 1
+  apply Multiset.map_congr rfl
+  intro x hx
+  have hx' := Finset.mem_erase.mp (Finset.mem_val.mp hx)
+  exact hfg x hx'.2 hx'.1
+
+lemma map_insert {s : Finset ℕ} {f g : ℕ → ℕ} {G : ℕ} (hG : G ∉ s) (hfg : ∀ x ∈ s, g x = f x) :
+    (insert G s).val.map g = (g G) ::ₘ (s.val.map f) := by
+  rw [Finset.insert_val_of_notMem hG, Multiset.map_cons]
+  congr 1
+  exact Multiset.map_congr rfl (fun x hx => hfg x (Finset.mem_val.mp hx))
+
+/-- **Generic step.** If at item `i` exactly one group `Gs` (a leader) may become open, every group's usage is
+unchanged except `Gs`'s which grows by `x`, and credit/waste change by a legal choice, the closed-form states are
+related by a legal `Step` (a placement if `Gs` was open, an opening otherwise). -/
+lemma step_generic (P : Plan I) (hW : I.W = 100) (hcan : Canon I) {i : ℕ} (hi : i < I.n) {a x Gs : ℕ}
+    (hGs : Gs ∈ leaders P)
+    (hopen : ∀ G, isOpen P i G ↔ isOpen P (i + 1) G ∨ G = Gs)
+    (hused : ∀ G, used P G i = used P G (i + 1) + if Gs = G then x else 0)
+    (hch : Choice a (cst P (i + 1)).c (cst P (i + 1)).w x (cst P i).c (cst P i).w) :
+    Step ((V I i : ℤ) - V I (i + 1)) a (cst P (i + 1)) (cst P i) := by
+  classical
+  have hGsn : Gs < I.n ∧ P.lead Gs = Gs := by simpa [leaders] using hGs
+  have hset : openSet P i = insert Gs (openSet P (i + 1)) := by
+    ext G; simp only [openSet, mem_filter, mem_insert, hopen]
+    constructor
+    · rintro ⟨hl, h | rfl⟩
+      · exact Or.inr ⟨hl, h⟩
+      · exact Or.inl rfl
+    · rintro (rfl | ⟨hl, h⟩)
+      · exact ⟨hGs, Or.inr rfl⟩
+      · exact ⟨hl, Or.inl h⟩
+  have hle := used_le P hW hcan hGsn.1 hGsn.2 i
+  have hother : ∀ G, G ≠ Gs → used P G i = used P G (i + 1) := by
+    intro G hG; rw [hused G]; simp [Ne.symm hG]
+  have hGsu : used P Gs i = used P Gs (i + 1) + x := by rw [hused Gs]; simp
+  by_cases hin : Gs ∈ openSet P (i + 1)
+  · -- placement into the room of `Gs`
+    have hset' : openSet P i = openSet P (i + 1) := by rw [hset, insert_eq_of_mem hin]
+    have hR : (cst P i).R = (20 - used P Gs (i + 1) - x) ::ₘ ((cst P (i + 1)).R.erase (20 - used P Gs (i + 1))) := by
+      simp only [cst]
+      rw [hset', map_update hin (fun G _ hG => by rw [hother G hG])]
+      congr 1; omega
+    have hy : 20 - used P Gs (i + 1) ∈ (cst P (i + 1)).R := by
+      simp only [cst]; exact Multiset.mem_map_of_mem _ (Finset.mem_val.mpr hin)
+    have hs := Step.place (r := (V I i : ℤ) - V I (i + 1)) (cst P (i + 1)) x (cst P i).c (cst P i).w
+      (20 - used P Gs (i + 1)) hch hy (by omega)
+    convert hs using 1
+    cases h : cst P i with
+    | mk e c R w =>
+      rw [h] at hR
+      simp only [SState.mk.injEq, and_true, true_and]
+      refine ⟨?_, hR⟩
+      have he : e = (cst P i).e := by rw [h]
+      rw [he]; simp only [cst]; rw [hset']; ring
+  · -- opening a new group for `Gs`
+    have hz : used P Gs (i + 1) = 0 := used_zero P (by
+      intro ho; exact hin (by simp [openSet, mem_filter]; exact ⟨hGs, ho⟩))
+    have hR : (cst P i).R = (20 - x) ::ₘ (cst P (i + 1)).R := by
+      simp only [cst]
+      rw [hset, map_insert hin (fun G hG => by
+        rw [hother G (by rintro rfl; exact hin hG)])]
+      congr 1; omega
+    have hs := Step.openG (r := (V I i : ℤ) - V I (i + 1)) (cst P (i + 1)) x (cst P i).c (cst P i).w hch
+    convert hs using 1
+    cases h : cst P i with
+    | mk e c R w =>
+      rw [h] at hR
+      simp only [SState.mk.injEq, and_true, true_and]
+      refine ⟨?_, hR⟩
+      have he : e = (cst P i).e := by rw [h]
+      rw [he]; simp only [cst]; rw [hset, card_insert_of_notMem hin]; push_cast; ring
+
 end Santa
