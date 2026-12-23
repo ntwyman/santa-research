@@ -1,0 +1,16 @@
+CHECKPOINT cut=237522 J=28 states=20854 min_price=-6 retained=840035041 peak=191496@263489 cutoffs=4866 merges=0 dropped_E=0 dropped_big=0 cpu=240.00 wall=241.98
+CHECKPOINT cut=191508 J=2 states=45404 min_price=-29 retained=1571643867 peak=422932@202616 cutoffs=8507 merges=0 dropped_E=0 dropped_big=0 cpu=240.01 wall=242.36
+CHECKPOINT cut=155579 J=8 states=30544 min_price=-23 retained=2282704417 peak=422932@202616 cutoffs=11384 merges=0 dropped_E=0 dropped_big=0 cpu=240.00 wall=241.98
+CHECKPOINT cut=128941 J=19 states=18771 min_price=-21 retained=2867727959 peak=527690@140310 cutoffs=13568 merges=0 dropped_E=0 dropped_big=0 cpu=240.00 wall=240.21
+CHECKPOINT cut=108461 J=-38 states=70987 min_price=-70 retained=3443243587 peak=527690@140310 cutoffs=15227 merges=0 dropped_E=0 dropped_big=0 cpu=240.06 wall=241.40
+CHECKPOINT cut=98827 J=-24 states=79553 min_price=-56 retained=3905002941 peak=527690@140310 cutoffs=15973 merges=2 dropped_E=0 dropped_big=0 cpu=240.02 wall=240.79
+CHECKPOINT cut=87648 J=-19 states=65367 min_price=-50 retained=4384898170 peak=527690@140310 cutoffs=16896 merges=5 dropped_E=0 dropped_big=0 cpu=240.03 wall=240.54
+CHECKPOINT cut=77758 J=-30 states=87088 min_price=-62 retained=4838397715 peak=527690@140310 cutoffs=17688 merges=5 dropped_E=0 dropped_big=0 cpu=240.03 wall=241.42
+CHECKPOINT cut=68061 J=-19 states=66885 min_price=-54 retained=5291230406 peak=527690@140310 cutoffs=18455 merges=5 dropped_E=0 dropped_big=0 cpu=240.03 wall=241.50
+CHECKPOINT cut=62732 J=-64 states=605323 min_price=-91 retained=5637314579 peak=1070474@62736 cutoffs=18914 merges=5 dropped_E=0 dropped_big=0 cpu=240.18 wall=242.06
+CHECKPOINT cut=55892 J=-105 states=144735 min_price=-130 retained=6030429669 peak=1070474@62736 cutoffs=19495 merges=39203 dropped_E=0 dropped_big=0 cpu=240.07 wall=241.62
+CHECKPOINT cut=46566 J=-101 states=235210 min_price=-128 retained=6614055811 peak=1070474@62736 cutoffs=20244 merges=42003 dropped_E=0 dropped_big=0 cpu=240.09 wall=241.50
+CHECKPOINT cut=40496 J=-80 states=348531 min_price=-114 retained=7130287881 peak=1160333@43544 cutoffs=20726 merges=42960 dropped_E=0 dropped_big=0 cpu=240.00 wall=240.49
+CHECKPOINT cut=32852 J=-66 states=139382 min_price=-95 retained=7692869392 peak=1194025@40444 cutoffs=21340 merges=54406 dropped_E=0 dropped_big=0 cpu=240.01 wall=241.50
+CHECKPOINT cut=25260 J=-25 states=57253 min_price=-54 retained=8246133051 peak=1194025@40444 cutoffs=21927 merges=60726 dropped_E=0 dropped_big=0 cpu=240.01 wall=241.92
+CHECKPOINT cut=24072 J=-57 states=1749528 min_price=-76 retained=8572077212 peak=1874139@24075 cutoffs=22032 merges=61299 dropped_E=0 dropped_big=0 cpu=241.33 wall=243.73
