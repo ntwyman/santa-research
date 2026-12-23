@@ -1,0 +1,4 @@
+0198441d31f47bc6aab94347be4ce6a3d356e1bcf558571767a312584543f23d  research/A4/cert.cpp
+f4f52d2daeaebb0e3972726159390491e3ac8eca6292b09026a88081b415c978  research/A4/test.py
+PASS {'exact': 1980, 'default_eq': 1980, 'rand_merges': 1369, 'rand_cutoffs': 6217, 'rand_ok': 10834, 'rand_eq': 9507, 'rand_lt': 1327, 'diff_ok': 2315, 'incumbents': 1980, 'suboptimal_U': 1276, 'rand_dropped': 1046, 'subopt_detected': 6630, 'cases': 500, 'diff_skipped_merge': 158}
+PASS {'exact': 788, 'default_eq': 788, 'rand_merges': 0, 'rand_cutoffs': 2547, 'rand_ok': 4728, 'rand_eq': 4061, 'incumbents': 788, 'suboptimal_U': 518, 'subopt_detected': 3108, 'diff_ok': 1585, 'cases': 200, 'rand_lt': 667}

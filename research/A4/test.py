@@ -58,6 +58,9 @@ def incumbents(sizes, opt_groups):
         yield "split", rest + [big[:k], big[k:]]
 
 def rand_params():
+    if os.environ.get("A4_FAMILY") == "zero":  # C = 0 at every cut, J may grow every step
+        return ["--A", "0", "--cbase", "0", "--ccap", "0", "--cdiv", "1", "--gper", rng.choice(["1", "1", "2"]),
+                "--D", "23", "--E", "14", "--K", rng.choice(["1@0", "2@0", "1000000@0"])]
     if rng.random() < 0.5:  # low ceilings, frequent paid growth: stresses seeds, J and f
         p = ["--A", str(rng.choice([0, 0, 1])), "--cbase", str(rng.choice([0, 1])),
              "--ccap", str(rng.choice([0, 1, 2])), "--cdiv", str(rng.choice([1, 2])),
