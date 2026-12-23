@@ -1,5 +1,12 @@
 # E-A2e · Whole-road re-optimisation and a lower-bound test
 
+**Proposed zero gap, pending independent review.** The unrestricted
+two-ceiling relaxation reached 10,245,623,436, the exact price of
+the incumbent independently rechecked by [validation/check.py](check.json).
+No improved UB was found. The proposed lower bound uses only the
+two-ceiling calculation, original inputs and reservation argument.
+The other runs document how the method was developed and tested.
+
 **Question.** Could a competitor to A2b exploit arbitrary span, change
 the number of groups or move spare capacity across the head boundary?
 Instead of freezing any group outside a window, scan all actual items
@@ -29,6 +36,46 @@ tight segments using `experiments/E-A2d/supports.csv`. No external plan
 content was consulted. Only standalone head controls and `head_24`
 have a prefix objective. Suffix and historical slices retain their
 original offset. The other data trials include all 300,000 items.
+
+## Primary result for review
+
+In [split20000.csv](split20000.csv) all 300,000 positions, crossings,
+group counts and pair choices are covered by the last-return argument.
+Classify paths according to whether they have bought a five-unit
+reservation for two twos yet. The first such purchase wastes one unit
+of capacity permanently. From then on, a path must have positive
+excess at every cut with zero volume slack. Use separate price
+ceilings for the two classes, accounting for changes of class at a
+return. See [the two-ceiling proof](../../research/A2e/proof.md#two-ceilings-for-unrestricted-pair-purchases).
+
+| Parameter or check | Value |
+|---|---|
+| Original price and verified UB | 10,245,623,436 |
+| Pressure A, permitted increase in J | 36, up to one at multiples of eight |
+| Paid-state K in descending order | 20,000 on [16000,300000), 200,000 on [1173,16000), 1,000,000 below 1173 |
+| Total retained states over all layers | 4,662,310,653 |
+| Largest layer | 1,412,903 at 202615 |
+| Adaptive cutoffs | 22,824 |
+| Synthetic merges at width 23 | 89, including 2 in [202422,203422) and 87 in [62160,63160) |
+| Omitted D / E transitions | 0 / 0 |
+| Terminal ceilings C and J | 0 and 0 |
+| Final price difference including fallback | min(0, J+1) = 0 |
+| Proposed global LB | **10,245,623,436** |
+| Five split jobs, including compilation | 792.1367 CPU-s |
+
+K controls the choice of J. The K limits never apply to states with
+zero pair waste. Every exclusion made by lowering J is covered by
+the last-return argument. Intermediate minima can be negative. For
+example the block ending at 202422 has minimum −97 and J=−63.
+The proposed bound uses the terminal row only. It covers every
+partition subject to verification of the proof, implementation and
+calculation. It gives no uniqueness information.
+
+**Next action.** Independently review the conversion of twos, both
+seed prices and waste residues, pruning against future ceilings,
+the 89 slot merges and terminal fallback. Replay all positions
+from empty using the instructions below. The author's checks do
+not count as independent promotion review.
 
 ## Physical searches
 
@@ -189,6 +236,21 @@ needed further computation. After the first split job the host shell
 reported a parse error because its script had been updated during
 execution. The container returned 0 and saved the complete frontier
 at 212422. The revised checked script continued from that point.
+
+The complete ledger has 65 receipts, 9,243.4364 CPU-s in total
+(2.5676 CPU-h), leaving 19,556.5636 CPU-s of the authorized 28,800.
+Of that total, 1,018.1736 CPU-s were incurred after recovery.
+Receipt `verify` ran the input and table checks on the completed
+earlier trajectories, followed by the trusted checker on the full
+incumbent. The final table audit also includes the split calculation.
+[SHA256SUMS](SHA256SUMS) pins all compact result files and the
+principal source and input dependencies. To verify the archived
+results locally from the repository root, run
+
+```sh
+shasum -a 256 -c experiments/E-A2e/SHA256SUMS
+python3 -B research/A2e/audit.py
+```
 
 ### Replaying the unrestricted two-ceiling result
 

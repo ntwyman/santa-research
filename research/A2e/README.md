@@ -1,5 +1,14 @@
 # A2e · Can a distant rearrangement save time?
 
+**Proposed matching lower bound.** The unrestricted two-ceiling
+relaxation gives **10,245,623,436**, equal to the verified incumbent.
+The computation finished with both ceilings and the best retained
+difference equal to zero. It used 89 optimistic room merges, with
+zero unrepresented transitions. Independent argument review, code
+review and full replay are required before promotion. Start with
+[the proof and its application](proof.md#two-ceilings-for-unrestricted-pair-purchases)
+and [the recorded results](../../experiments/E-A2e/README.md#primary-result-for-review).
+
 The physical scan found **no saving** over `data/ub_a2b.json`. All
 68,247 groups can change. Every partition whose running excess cost
 never exceeds 12 minutes tied or lost to the incumbent. This includes
