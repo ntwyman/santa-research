@@ -61,3 +61,16 @@ coverage and score again. Keep the original LB fixed since it applies
 to every competitor regardless of how the UB is obtained. Record
 the gap with the original beam as well as any post hoc reduction.
 Do not infer an achieved saving from a negative terminal price alone.
+
+## Optional 300k follow-up after the 78 H9 comparisons
+
+The full 78 H9 runs and the 100k retry are complete. At 7,951
+CPU seconds recorded, the remaining R7 streams should take about
+1,650 s including jobs in flight. After the control that should
+leave roughly 1,100 s. Spend up to the remaining budget on one
+additional H9 case, the primary fixed stream at n=300,000 (full
+canonical histogram with block shuffles), same initial beam and
+unmodified H9. This has no 300k R7 counterpart. Keep it separate.
+If there is a gap, use 768/8192 with free=6000 for a retry if
+resources permit. The normal 1536/12288 traceback would be too
+large at 300k for 2 GiB. Leave the initial UB and LB visible.
