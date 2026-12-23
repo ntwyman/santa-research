@@ -126,3 +126,61 @@ for seed in 20261224 20261225; do
   done
 done
 ```
+
+The short control and the separate full-length follow-up use
+
+```sh
+sh "$d/run.sh" constant 'sh research/A2e/relax.sh -DSPLIT -DPRESSURE && LIMIT=20000 python research/A2e/seed_test.py && python research/A2g/ablation.py'
+sh "$d/run.sh" primal300 'sh research/A2g/build.sh beam && python research/A2g/upper.py fixed:20261223:300000:100:3:384:4096:3000'
+sh "$d/series.sh" big fixed 5 fixed-20261223-300000-100-3-384-4096-3000
+```
+
+## Reading the evidence
+
+* [upper.csv](upper.csv) and [strong.csv](strong.csv) store the beam
+  parameters, checked scores, peak excess, SHA-256 of input and witness,
+  and solver resource use. The input bytes are decimal n, newline,
+  space-separated decimal sizes, newline. Plans are compact JSON
+  lists of groups of local indices in generated order, plus a newline.
+  Bulky plans and native checkpoints are kept outside Git in `local/`.
+  Recompute witnesses with the beam command, then check their hashes.
+* [h9.csv](h9.csv) has one row per invocation, from start down to end,
+  half-open [end,start). Only end=0 yields a standalone price. The
+  checkpointed J and cut count are cumulative, row and merge counts
+  incremental. [origins.csv](origins.csv) independently scans the
+  terminal native table for the minimum and counts its representatives
+  by origin. This is diagnostic, as only a checked physical partition
+  establishes feasibility. [constant.csv](constant.csv) is separate.
+* [r7.csv](r7.csv) records forward counts of items consumed from the
+  high end. [r7_values.csv](r7_values.csv) gives standalone values and
+  CPU within the current invocation at a nested endpoint.
+  [official.csv](official.csv) contains the three original comparisons.
+* [paired.csv](paired.csv) joins by law, seed, length, W and L.
+  `gap` and `r7gap` subtract the respective lower bounds from the
+  original checked UB. The `final_*` gaps use the best scored plan after
+  any retry. Empty entries mean no comparison was made. `h9_s` sums
+  solver CPU over contiguous invocations. `r7_s` adds preceding full
+  invocations to the within-batch CPU from the solver clock. Solver
+  peak RSS in KiB uses Linux wait4. The R7 bound on RSS includes the
+  rest of the batch containing the endpoint. Beam time and RSS are
+  separate. They exclude Python traceback and scoring. The 2 GiB
+  limit applies to the entire job.
+* [runs.csv](runs.csv) is the budget ledger. It includes builds,
+  Python work and waited-for descendants via `research/A2/measure.py`.
+  Timings of individual solvers, nested endpoints and retries must
+  not be added again. The sum of job wall times counts parallel work
+  multiple times. Measured times, batch boundaries and binary
+  checkpoints can depend on the machine.
+* [tiny.csv](tiny.csv) has 24 cases per W,L pair, n=9 through 12,
+  cycling the three laws, seeds 20261223 through 20261246.
+  The small beam (128/512, switch at 3000) achieved 480/480 subset
+  optima. The adapted H9 price was exact in 2,880/2,880 trials across
+  beam, oracle and singleton incumbents and A in {0,36}.
+  All 144 R7 small checks satisfied LB ≤ subset optimum. Unmodified
+  R7 and the instrumented build agreed at all three direct endpoints.
+  The constant-K build also ran the existing A2e test against
+  `tools/oracle` (1,800 checks, three loose, zero violations).
+  [mixed.csv](mixed.csv) records the general-size reduction checks
+  including item lists, seed 20261223 for the random cases. Both
+  packet searches matched all 122 subset optima. These tests
+  exercise implementations. They do not prove correctness at scale.
