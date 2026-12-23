@@ -50,3 +50,14 @@ In these tests 100k of R7 alone projects to about 2,100 CPU-s.
 A single 300k comparison at that rate costs more than half the CPU
 allocation. Do not count a cheaper, unpaired experiment as an R7
 comparison. More short replications have priority.
+
+## Post hoc witness recovery rule
+
+On the primary 100k iid series H9 returned −14. There were no width
+merges, and the final frontier has negative states with parent zero,
+so a physical history should attain the lower price. For any positive
+gap try a stronger beam (1,536 / 12,288, free below 6,000). Check
+coverage and score again. Keep the original LB fixed since it applies
+to every competitor regardless of how the UB is obtained. Record
+the gap with the original beam as well as any post hoc reduction.
+Do not infer an achieved saving from a negative terminal price alone.

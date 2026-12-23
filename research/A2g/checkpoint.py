@@ -24,7 +24,7 @@ for p in sorted(local.glob('*.log')):
     ledger.append(dict(job=p.stem,cpu_s=cpu,wall_s=wall,rc=rc))
 write(root/'runs.csv',ledger)
 print('CPU receipts',len(ledger),'seconds',sum(Decimal(r['cpu_s']) for r in ledger))
-for key,pat in [('upper','ub-*'),('h9','cert-*'),('r7','r7-*'),('tiny','tiny'),('official','official'),('mixed','mixed'),('constant','constant-*')]:
+for key,pat in [('upper','ub-*'),('h9','cert-*'),('r7','r7-*'),('tiny','tiny'),('official','official'),('mixed','mixed'),('constant','constant-*'),('strong','strong-*')]:
     batches=[]
     results=[]
     for p in sorted(local.glob(pat+'.csv')):
