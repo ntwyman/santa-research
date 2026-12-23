@@ -1,0 +1,26 @@
+slice [124776,126203) off=0 U=data/santa_v14.json F(U)=225029 A=36 LIMIT=20000 -> -34 0 0 ATT 0 136 217 2301 1197 -5 rc=0 wall=6.0 cumcpu=6.0  REQUIRED <= -8
+slice [124776,126203) off=0 U=data/ub_a2b.json F(U)=225021 A=36 LIMIT=20000 -> -27 0 0 ATT 0 121 216 2301 1196 -2 rc=0 wall=5.0 cumcpu=11.0  (UB: required <= 0)
+slice [110700,112250) off=0 U=data/santa_v14.json F(U)=281807 A=36 LIMIT=20000 ->  rc=-9 wall=219.1 cumcpu=219.0  REQUIRED <= -16
+slice [110700,112250) off=0 U=data/ub_a2b.json F(U)=281791 A=36 LIMIT=20000 ->  rc=-9 wall=205.5 cumcpu=424.6  (UB: required <= 0)
+slice [110700,112250) off=0 U=data/santa_v14.json F(U)=281807 A=0 LIMIT=20000 ->  rc=-9 wall=537.8 cumcpu=537.7  REQUIRED <= -16
+slice [110700,112250) off=0 U=data/ub_a2b.json F(U)=281791 A=0 LIMIT=20000 ->  rc=-9 wall=341.3 cumcpu=878.9  (UB: required <= 0)
+slice [58733,60822) off=58733 U=data/santa_v14.json F(U)=28392247 A=36 LIMIT=20000 -> -6 0 0 ATT 0 0 327 1752 -1 0 rc=0 wall=2.0 cumcpu=2.0  REQUIRED <= -6
+slice [58733,60822) off=58733 U=data/ub_a2b.json F(U)=28392241 A=36 LIMIT=20000 -> 0 0 0 ATT 0 0 318 1694 -1 0 rc=0 wall=1.4 cumcpu=3.5  (UB: required <= 0)
+slice [45603,47576) off=45603 U=data/santa_v14.json F(U)=21577673 A=36 LIMIT=20000 -> -4 0 0 ATT 0 0 327 1687 -1 0 rc=0 wall=1.8 cumcpu=1.8  REQUIRED <= -4
+slice [45603,47576) off=45603 U=data/ub_a2b.json F(U)=21577669 A=36 LIMIT=20000 -> 0 0 0 ATT 0 0 322 1627 -1 0 rc=0 wall=1.6 cumcpu=3.4  (UB: required <= 0)
+slice [201781,203284) off=201781 U=data/santa_v14.json F(U)=72111169 A=36 LIMIT=20000 -> -19 0 0 ATT 0 0 284 1541 819 0 rc=0 wall=19.9 cumcpu=19.9  REQUIRED <= -3
+slice [201781,203284) off=201781 U=data/ub_a2b.json F(U)=72111166 A=36 LIMIT=20000 -> 0 0 0 ATT 2 0 284 1573 -1 0 rc=0 wall=44.0 cumcpu=63.9  (UB: required <= 0)
+slice [0,1173) off=0 U=data/santa_v14.json F(U)=154106 A=36 LIMIT=20000 -> -3 0 0 ATT 0 68 116 1041 -1 0 rc=0 wall=2.5 cumcpu=2.5  REQUIRED <= -3
+slice [0,1173) off=0 U=data/ub_a2b.json F(U)=154103 A=36 LIMIT=20000 -> 0 0 0 ATT 0 58 118 971 -1 0 rc=0 wall=2.3 cumcpu=4.8  (UB: required <= 0)
+slice [110562,112541) off=110562 U=data/santa_v14.json F(U)=51651775 A=0 LIMIT=50 -> -56 0 0 ATT 0 0 330 1531 1414 0 rc=0 wall=3.8 cumcpu=3.8  REQUIRED <= -16
+slice [110562,112541) off=110562 U=data/ub_a2b.json F(U)=51651759 A=0 LIMIT=50 -> -22 0 0 ATT 0 0 314 1460 220 0 rc=0 wall=0.2 cumcpu=4.0  (UB: required <= 0)
+slice [124776,126203) off=124776 U=data/santa_v14.json F(U)=38780813 A=0 LIMIT=50 -> -55 0 0 ATT 0 0 257 1212 1197 0 rc=0 wall=2.2 cumcpu=2.2  REQUIRED <= -8
+slice [124776,126203) off=124776 U=data/ub_a2b.json F(U)=38780805 A=0 LIMIT=50 -> -26 0 0 ATT 0 0 249 1192 1196 0 rc=0 wall=0.2 cumcpu=2.4  (UB: required <= 0)
+slice [124776,126203) off=124776 U=data/santa_v14.json F(U)=38780813 A=36 LIMIT=20000 -> -8 0 0 ATT 0 0 217 1249 -1 0 rc=0 wall=2.5 cumcpu=2.5  REQUIRED <= -8
+slice [124776,126203) off=124776 U=data/ub_a2b.json F(U)=38780805 A=36 LIMIT=20000 -> 0 0 0 ATT 0 0 216 1268 -1 0 rc=0 wall=1.8 cumcpu=4.3  (UB: required <= 0)
+slice [110562,112541) off=0 U=data/santa_v14.json F(U)=461569 A=36 LIMIT=20000 -> -40 0 0 ATT 0 174 306 2885 216 -4 rc=0 wall=9.1 cumcpu=9.1  REQUIRED <= -16
+slice [110562,112541) off=0 U=data/ub_a2b.json F(U)=461553 A=36 LIMIT=20000 -> -25 0 0 ATT 0 159 290 2660 216 0 rc=0 wall=6.0 cumcpu=15.0  (UB: required <= 0)
+slice [110562,112541) off=110562 U=data/santa_v14.json F(U)=51651775 A=36 LIMIT=20000 -> -16 0 0 ATT 0 0 306 1619 -1 0 rc=0 wall=4.0 cumcpu=4.0  REQUIRED <= -16
+slice [110562,112541) off=110562 U=data/ub_a2b.json F(U)=51651759 A=36 LIMIT=20000 -> 0 0 0 ATT 0 0 290 1470 -1 0 rc=0 wall=1.4 cumcpu=5.4  (UB: required <= 0)
+slice [110562,112541) off=110562 U=data/santa_v14.json F(U)=51651775 A=36 LIMIT=200 -> -16 0 0 ATT 0 0 306 1619 -1 0 rc=0 wall=4.0 cumcpu=4.0  REQUIRED <= -16
+slice [110562,112541) off=110562 U=data/ub_a2b.json F(U)=51651759 A=36 LIMIT=200 -> 0 0 0 ATT 0 0 290 1470 -1 0 rc=0 wall=1.4 cumcpu=5.4  (UB: required <= 0)
