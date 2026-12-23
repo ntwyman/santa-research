@@ -47,8 +47,14 @@ A1d: where/which R7 relaxation loses the remaining ≈2,139. A2e: long-range UB 
 
 H9 ACCEPTED (D14). E006 done: H=5 K=32768 = 10,245,621,857 on both engines (≤ OPT, consistent); K=98,304 H=5 runs stopped by lead at ~01:40 UTC (no longer decision-relevant).
 
-## Status 2026-12-23 ~02:50 UTC
-No active work. All specialists idle; no Docker runs; all branches merged; watchdog heartbeat deleted. Awaiting owner direction (options in reports/cycle2-3.md).
+## Cycle 4 (from 2026-12-23 09:00 GMT; owner: "go ahead with all three follow-ups")
+Budget (lead-set, within owner instruction): ≤ 6 CPU-h total. Follow-up 1 (certificate.md) done (A2f, unreviewed text → reviewed by A4 as spec).
+| ID | Task | Model | Branch | Agent | Status |
+|---|---|---|---|---|---|
+| A1f | Lean 4 formalisation (problem, identity, abstract last-return theorem, instantiation) | Opus | a1f-lean | a298963f-0ddb-4878-ae4c-d1269ad22a41 | running |
+| A4 | Clean-room full-scale reimplementation from certificate.md (≤2 CPU-h) | Opus | a4-cleanroom (wks_f2d5ce7836233e36) | e4bcfce8-89a4-47a6-b54e-4bcc1cd6407f | running |
+| A2g | Generality: new instances, other parameters, general sizes (≤3 CPU-h) | Codex | a2g-general | 127ad075-6872-4061-bf0e-8753bdb80e05 | running |
+Write-up: lead drafts after results.
 
 ## Next action
 Collect E001; collect A1–A3; route strongest claim to independent review; brief Nick.
