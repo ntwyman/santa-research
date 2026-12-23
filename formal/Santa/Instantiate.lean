@@ -235,3 +235,32 @@ theorem hall_supply (P : Plan I) (τ : ℕ) (δ : ℕ → ℕ)
 end Hall
 
 end Santa
+
+/-! ## (f) The pressure ceiling satisfies the rise obligation `C_i ≤ C_{i+1} + 1` -/
+
+namespace Santa
+
+/-- Pressure `p_0 = 0`, `p_{i+1} = max(0, p_i + 4 b_i − 1)` (computed in increasing index order). -/
+def pressure (b : ℕ → ℤ) : ℕ → ℤ
+  | 0 => 0
+  | i + 1 => max 0 (pressure b i + 4 * b i - 1)
+
+/-- Clean ceiling `C_0 = 0`, `C_{i+1} = max(A, min(80, 18 + ⌊p_{i+1}/5⌋))` (certificate §3). -/
+def pressureCeiling (A : ℤ) (b : ℕ → ℤ) : ℕ → ℤ
+  | 0 => 0
+  | i + 1 => max A (min 80 (18 + pressure b (i + 1) / 5))
+
+/-- **`hCrise` holds for the pressure ceiling** whenever `A ≥ 0` and the incumbent excess is nonnegative. -/
+theorem pressureCeiling_rise (A : ℤ) (hA : 0 ≤ A) (b : ℕ → ℤ) (hb : ∀ i, 0 ≤ b i) (i : ℕ) :
+    pressureCeiling A b i ≤ pressureCeiling A b (i + 1) + 1 := by
+  cases i with
+  | zero => simp only [pressureCeiling]; omega
+  | succ j =>
+    simp only [pressureCeiling]
+    have hp : pressure b (j + 1) ≤ pressure b (j + 1 + 1) + 1 := by
+      show pressure b (j + 1) ≤ max 0 (pressure b (j + 1) + 4 * b (j + 1) - 1) + 1
+      have := hb (j + 1); omega
+    have hd : pressure b (j + 1) / 5 ≤ pressure b (j + 1 + 1) / 5 + 1 := by omega
+    omega
+
+end Santa
