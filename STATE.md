@@ -60,7 +60,7 @@ Write-up: `reports/writeup.md` (lead). **Cycle 4 complete** (2026-12-23 ~11:00 U
 Budget (lead-set): ≤ 4 CPU-h.
 | ID | Task | Model | Branch | Agent | Status |
 |---|---|---|---|---|---|
-| A5 | Literature / novelty check (web, generic queries only) | Opus | a5-literature (wks_afbe022a9e58db22) | 1097509f-abf3-4e97-bc8c-82de03978093 | running |
+| A5 | Literature / novelty check (web, generic queries only) | Opus | a5-literature (wks_afbe022a9e58db22) | 1097509f-abf3-4e97-bc8c-82de03978093 | done+merged (F23). Idle |
 | A4b | Independent review + stress test of A2g generality (≤3 CPU-h) | Opus | a4b-general-review | e4bcfce8-89a4-47a6-b54e-4bcc1cd6407f | running |
 
 ## Next action

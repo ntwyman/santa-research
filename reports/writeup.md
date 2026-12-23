@@ -11,9 +11,10 @@ F(P) = Σ_groups (L + 1 + max index), with L = 3.
 
 Groups may interleave arbitrarily. Positions matter, and equal sizes at different positions are distinct items.
 The objective is the delivery time on one road: one round trip per group, travelling out to the farthest house in it.
+This is a known problem. It is single-machine batch scheduling to minimise makespan with non-identical job sizes, 1|p-batch, s_j, b=W|C_max, with processing time p_j = L+1+j [Uzsoy 1994]. It is also the path case of capacitated vehicle routing with a fixed cost per trip [Labbé, Laporte & Mercure 1991]. The general problem is strongly NP-hard. See `research/A5/literature.md`.
 
 **Suffix-count identity.** Let B_t be the number of groups whose maximum index is at least t. Then F = L·B₀ + Σ_t B_t, and B_t ≥ ⌈S_t/W⌉, where S_t is the total size of the items from t onward.
-This gives the *volume bound*, 10,245,575,846.
+This gives the *volume bound*, 10,245,575,846. It is the classical edge/cut bound, i.e. the optimum when deliveries may be split [Hamaguchi & Katoh 1998].
 Any plan's cost exceeds the volume bound by the weighted sum of its *excess* x_t = B_t − ⌈S_t/W⌉.
 
 ## 2. Result
@@ -49,18 +50,18 @@ Afterwards, sweeps of every 1k and 2k window, aligned and shifted, found no furt
 - up to ten residual slots, in units of 5 lb;
 - credit for size-2 items, which are bought as 5- or 10-lb "reservations" (an exact change of representation).
 
-Above K states per level, the extra states are pooled into one optimistic state per credit value. The bound is valid for every K and every 3 ≤ H ≤ 5 with C ≤ H. Two independent reviews (Claude, Gemini) and adversarial exact testing (Codex) support this.
+Above K states per level, the extra states are pooled into one optimistic state per credit value. The bound is valid for every K and every 3 ≤ H ≤ 5 with C ≤ H. Two independent reviews (Claude, Gemini) and adversarial exact testing (Codex) support this; it is reviewed, not machine-checked. In literature terms, Round 7 is a width-limited relaxed decision diagram over a state-space relaxation.
 
 At H = 4 the gains from raising K collapsed: +2,598, +1,167, then +75. Diagnosis showed that the binding relaxation at large K is the exit from the aggregate bucket. Raising H to 5 recovered +560. Cheap alternative state-selection rules did not help, even though small counterexamples show that cost ranking is not optimal in general. The family's best value, 10,245,621,857, lies 1,579 below the optimum.
 
-**Two-ceiling last-return certificate (new).** This works relative to the incumbent U.
-- Scan the items. Track every competing reservation path's signed running difference d_i = Σ u_t(e_t − b_t) from U.
+**Two-ceiling last-return certificate.** It is new as far as our literature search found. It combines bounded dynamic programming [Morin & Marsten 1976], state-space relaxation [Christofides, Mingozzi & Toth 1981] and threshold-cutoff exactness in the style of IDA* [Korf 1985; Ukkonen 1985]. The return seed has no precedent that we found. This works relative to the incumbent U.
+- Scan the items. Track the incumbent-relative price d_i = Σ u_t(e_t − b_t) of each retained state.
 - Prune states whose difference, plus a lookahead lower bound h (or f) on their future peak, exceeds an adaptive price ceiling. There are two ceilings: C for paths without wasted 5-lb capacity, and J ≤ C for paths with it.
 - A pruned real path may come back inside the ceilings. Its **last return** is represented by a *seed*: a single room as large as the path's total slack, priced at (previous ceiling + 1 + step charge), which is no more than the real path's price.
 - A path that ends outside is bounded by J₀ + 1.
 
-This gives F(P) ≥ F(U) + min(J₀ + 1, M). On the canonical data the run gives J₀ = M = 0. The run kept 4.66 × 10⁹ states in total (peak layer 1.41 × 10⁶) and used about 13 CPU-minutes.
-The method succeeds where Round 7 stalls because it never prices a state in absolute terms. It only needs to show that no competitor ever gets cheaper than U, and pruned competitors are accounted for exactly once, at their last return.
+This gives F(P) ≥ F(U) + min(J₀ + 1, M). The bound can never exceed F(U) + J₀ + 1. It is an optimality certificate for a given incumbent, not a general-purpose lower bound. On the canonical data the run gives J₀ = M = 0. The run kept 4.66 × 10⁹ states in total (peak layer 1.41 × 10⁶) and used about 13 CPU-minutes.
+One plausible reason the method succeeds where Round 7 stalls is that it never prices a state in absolute terms; this has not been tested in a controlled comparison. It only needs to show that no competitor ever gets cheaper than U. Every pruned competitor is covered at its last return.
 
 ## 5. Verification
 
@@ -73,23 +74,26 @@ The method succeeds where Round 7 stalls because it never prices a state in abso
 | Lean 4 formalisation | A1f/A1g (Claude) | sorry-free, standard axioms only. Proves the cost identities, the abstract last-return theorem, plan→path conversion, and the exact-fill/dominance simulation. `optimality_canonical` assumes only the run-table semantics and the final values |
 | Clean-room C++ reimplementation from the certificate text only | A4 (Claude) | **final 0** on the full data with zero dropped transitions; identical peak layer, merges and J₀; total states within 1.9% (paid-key details are unspecified in the text); 0 overestimates in 15,562 small runs |
 
-**Remaining trust.** The Lean theorem does not inspect the C++ run. It still needs to be shown that the run realises the stated table semantics: zero-room normalisation, lookahead arrays equal to h and f, no dropped transitions, and int64 range. The independent clean-room reimplementation, written by a different model family, reaches the same final value. That covers implementation error in either program, unless both programs share the same misreading of the text. Two deliberate one-off bugs (a clean seed overpriced by 1, and dropping −g in f) were not caught by small tests. Those two points rest on the proof, the Lean definitions and code reading.
+**Remaining trust.** The Lean theorem does not inspect the C++ run. It still needs to be shown that the run realises the stated table semantics: zero-room normalisation, lookahead arrays equal to h and f, no dropped transitions, and int64 range. The independent clean-room reimplementation, written by a different model family, reaches the same final value. That covers independent implementation error in either program, unless both programs share the same misreading of the text. It does not cover an error in the certificate text or the proof itself. Both programs implement that text, and the Lean proof covers the abstract theorem, not the run. Two deliberate one-off bugs (a clean seed overpriced by 1, and dropping −g in f) were not caught by small tests. Those two points rest on the proof, the Lean definitions and code reading.
 
 ## 6. Generality (author-only)
 
-On 79 new instances with the same alphabet (1k–300k items, three generating laws), the certificate closed the gap every time. One case first needed a wider search to find the optimal plan. Round 7 closed 13 of the 21 comparable cases.
+On 79 new instances with the same alphabet (1k–300k items, three generating laws), the certificate closed the gap in all 79 cases after one incumbent retry: 78 of 79 closed at the first pass. These results are author-only and not independently reviewed. Round 7 closed 13 of the 21 comparable cases.
 
 All 60 (W, L) grid trials also closed. A prototype for general integer sizes using mixed reservations matched exact optima on 122 small cases. There is no worst-case guarantee.
 
 ## 7. Negative results worth keeping
 
-- The set-partitioning LP, including suffix cuts, is weaker than Round 7 (928 / 939 vs 941 on the 100-item sample). Its Lagrangian hybrid with Round 7 also gives no gain.
-- Summing per-interval bounds can never beat one global DP pooled at the same cuts.
+- The set-partitioning LP, including suffix cuts, was weaker than Round 7 on both instances tested (the 100-item sample: 928 / 939 vs 941; the 1k prefix). Its Lagrangian hybrid with Round 7 gave no gain on the same two instances. The hybrid is valid for any σ ≥ 0, as G1 discharged Claim W (F12), but only a single ascent direction was tested.
+- Summing per-interval bounds can never beat the Round 7 DP pooled at the same cuts (A1, route R3, author-proved).
 - Checking only "LB ≤ UB at every checkpoint" cannot detect unsound pruning. Every DP change needed exact small-instance oracles.
 - Local optimality of every 1k and 2k window was consistent with global optimality here. It was not a proof of it.
 
 ## 8. Process
 
 The work used Paseo-coordinated agents from three model families. Authors never reviewed their own claims.
-All computation ran in a network-less Docker sandbox. Every decision is recorded in Git (BLACKBOARD D1–D15, experiments E001–E007).
+All computation ran in a network-less Docker sandbox. Every decision is recorded in Git (BLACKBOARD D1–D16, experiments E001–E007).
 Two Codex usage-limit pauses were recovered from committed checkpoints without loss.
+
+## References
+See the annotated bibliography in `research/A5/literature.md`. Several page ranges and DOIs are marked unverified there and must be checked before publication.
