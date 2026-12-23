@@ -166,3 +166,22 @@ dominance and price tests. Enumerating all credits at a return alone
 can dominate. Without a safe E cutoff the allowed excess may grow
 with n. The paid K limit bounds retained paid states only, leaving
 clean states and the cost of candidate generation unbounded by K.
+
+## Prototype check of mixed reservations
+
+[mixed.py](mixed.py) implements a small exact search for the reduction.
+It charges the full original cost at each opening, enumerates all
+placements and memoizes (position, rooms, outstanding counts). Forbidding
+overbooking is safe in this test because the conversion above requests
+exactly the available copies of every type. Both q=1 and the stated
+mixed quantum matched the independent subset oracle in all 122 cases
+(244 comparisons). This exercises the reduction alone, without H9's
+last-return relaxation.
+
+The results in [mixed.csv](../../experiments/E-A2g/mixed.csv) include
+two constructed inputs and 120 seeded cases with 6 to 10 items. Mixed
+packets visited more memo states in 70 of 122 cases. Median ratio of
+mixed to q=1 state counts was 1.118. Totals were 40,983 versus 44,724,
+so a few substantial reductions change the aggregate direction. Neither
+representation consistently wins, even at this scale. The state counts
+also omit the cost of generating packet choices.
