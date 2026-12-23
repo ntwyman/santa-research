@@ -76,11 +76,11 @@ One plausible reason the method succeeds where Round 7 stalls is that it never p
 
 **Remaining trust.** The Lean theorem does not inspect the C++ run. It still needs to be shown that the run realises the stated table semantics: zero-room normalisation, lookahead arrays equal to h and f, no dropped transitions, and int64 range. The independent clean-room reimplementation, written by a different model family, reaches the same final value. That covers independent implementation error in either program, unless both programs share the same misreading of the text. It does not cover an error in the certificate text or the proof itself. Both programs implement that text, and the Lean proof covers the abstract theorem, not the run. Two deliberate one-off bugs (a clean seed overpriced by 1, and dropping −g in f) were not caught by small tests. Those two points rest on the proof, the Lean definitions and code reading.
 
-## 6. Generality (author-only)
+## 6. Generality (author results, independently replayed)
 
-On 79 new instances with the same alphabet (1k–300k items, three generating laws), the certificate closed the gap in all 79 cases after one incumbent retry: 78 of 79 closed at the first pass. These results are author-only and not independently reviewed. Round 7 closed 13 of the 21 comparable cases.
+On 79 new instances with the same alphabet (1k–300k items, three generating laws), the certificate closed the gap in all 79 cases after one incumbent retry: 78 of 79 closed at the first pass. A4 later replayed all 80 of these bounds with its own code and got identical results (F24). Round 7 closed 13 of the 21 comparable cases.
 
-All 60 (W, L) grid trials also closed. A prototype for general integer sizes using mixed reservations matched exact optima on 122 small cases. There is no worst-case guarantee.
+All 60 (W, L) grid trials also closed. A prototype for general integer sizes using mixed reservations matched exact optima on 122 small cases. There is no worst-case guarantee. An independent stress test (A4b, author-only) found the method cheap whenever the incumbent's excess over the volume bound stays ≤ 2. It breaks down in two ways: (1) many items above W/2 saturate the room array, giving millions of merges and 1–3 GB frontiers; (2) long runs or a small W make the volume bound loose, so the excess limit must grow. An exact-mode setting (A = 10⁹, valid under the same theorem) certified some of the instances where the default parameters failed.
 
 ## 7. Negative results worth keeping
 

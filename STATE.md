@@ -61,7 +61,9 @@ Budget (lead-set): ≤ 4 CPU-h.
 | ID | Task | Model | Branch | Agent | Status |
 |---|---|---|---|---|---|
 | A5 | Literature / novelty check (web, generic queries only) | Opus | a5-literature (wks_afbe022a9e58db22) | 1097509f-abf3-4e97-bc8c-82de03978093 | done+merged (F23). Idle |
-| A4b | Independent review + stress test of A2g generality (≤3 CPU-h) | Opus | a4b-general-review | e4bcfce8-89a4-47a6-b54e-4bcc1cd6407f | running |
+| A4b | Independent review + stress test of A2g generality (≤3 CPU-h) | Opus | a4b-general-review | e4bcfce8-89a4-47a6-b54e-4bcc1cd6407f | done+merged (F24, 2.6 CPU-h). Idle |
+
+**Cycle 5 complete** (2026-12-23 ~19:30 UTC): ≈2.6 CPU-h used of 4. No active work.
 
 ## Next action
 Collect E001; collect A1–A3; route strongest claim to independent review; brief Nick.
