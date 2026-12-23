@@ -186,6 +186,8 @@ struct Params {
   double cpu_limit = 1e18;
   long stop_at = -1;  // stop (and checkpoint) once the table at this cut is built
   int trace = 0;
+  long every = 0;       // also write block rows every this many cuts
+  std::string blocks;   // file for those rows
 };
 
 static ll Kof(const Params& P, long i) {
@@ -232,6 +234,8 @@ int main(int argc, char** argv) {
     else if (s == "--cpu-limit") P.cpu_limit = atof(nxt().c_str());
     else if (s == "--stop-at") P.stop_at = atol(nxt().c_str());
     else if (s == "--trace") P.trace = atoi(nxt().c_str());
+    else if (s == "--every") P.every = atol(nxt().c_str());
+    else if (s == "--blocks") P.blocks = nxt();
     else {
       fprintf(stderr, "unknown argument %s\n", s.c_str());
       return 2;
@@ -390,6 +394,19 @@ int main(int argc, char** argv) {
   double t0 = cpu_now();
   auto wall0 = std::chrono::steady_clock::now();
   std::vector<ll> scores;
+  FILE* fblk = nullptr;
+  ll bk_rows = 0, bk_peak = -1, bk_at = -1, bk_merges = ct.merges;
+  if (P.every > 0) {
+    CHECK(!P.blocks.empty() && cut % P.every == 0);
+    bool exists = false;
+    if (FILE* t = fopen(P.blocks.c_str(), "r")) {
+      exists = true;
+      fclose(t);
+    }
+    fblk = fopen(P.blocks.c_str(), "a");
+    CHECK(fblk);
+    if (!exists) fprintf(fblk, "hi,lo,min_delta,rows,peak,at,merges,dropped,ceiling,cuts,states\n");
+  }
   std::vector<uint8_t> keep;
 
   while (cut > 0) {
@@ -601,6 +618,24 @@ int main(int argc, char** argv) {
       ct.peak = out;
       ct.peak_cut = i;
     }
+    if (P.every > 0 && fblk) {
+      bk_rows += (ll)out;
+      if ((ll)out > bk_peak) {
+        bk_peak = out;
+        bk_at = i;
+      }
+      if (i % P.every == 0) {
+        ll mn = INF;
+        for (ll pr : prev.price) mn = std::min(mn, pr);
+        fprintf(fblk, "%ld,%ld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld\n", i + P.every, i,
+                std::min(J + 1, mn), bk_rows, bk_peak, bk_at, ct.merges - bk_merges, ct.droppedE + ct.droppedBig, J,
+                ct.cutoffs, (ll)out);
+        bk_rows = 0;
+        bk_peak = -1;
+        bk_at = -1;
+        bk_merges = ct.merges;
+      }
+    }
     if (P.trace) {
       ll mn = INF;
       for (ll pr : prev.price) mn = std::min(mn, pr);
@@ -609,6 +644,7 @@ int main(int argc, char** argv) {
     }
   }
 
+  if (fblk) fclose(fblk);
   ll M = INF;
   for (ll pr : prev.price) M = std::min(M, pr);
   double cpu = cpu_now() - t0;
