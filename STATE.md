@@ -54,7 +54,7 @@ Budget (lead-set, within owner instruction): ≤ 6 CPU-h total. Follow-up 1 (cer
 | A1f | Lean 4 formalisation (problem, identity, abstract last-return theorem, instantiation) | Opus | a1f-lean | a298963f-0ddb-4878-ae4c-d1269ad22a41 | A1f+A1g merged (F19, F20): Lean end-to-end theorem `optimality_canonical`, conditional only on run-table semantics. Idle |
 | A4 | Clean-room full-scale reimplementation from certificate.md (≤2 CPU-h) | Opus | a4-cleanroom (wks_f2d5ce7836233e36) | e4bcfce8-89a4-47a6-b54e-4bcc1cd6407f | done+merged (F22): independent reproduction final 0. 1.87 CPU-h. Idle |
 | A2g | Generality: new instances, other parameters, general sizes (≤3 CPU-h) | Codex | a2g-general | 127ad075-6872-4061-bf0e-8753bdb80e05 | A2g done+merged (F21, 2.9 CPU-h, author-only). Idle |
-Write-up: lead drafts after results.
+Write-up: `reports/writeup.md` (lead). **Cycle 4 complete** (2026-12-23 ~11:00 UTC): ≈4.9 CPU-h used of 6. No active work; watchdog deleted. Awaiting owner direction.
 
 ## Next action
 Collect E001; collect A1–A3; route strongest claim to independent review; brief Nick.
