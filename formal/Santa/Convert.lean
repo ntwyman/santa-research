@@ -437,4 +437,128 @@ lemma step_generic (P : Plan I) (hW : I.W = 100) (hcan : Canon I) {i : ℕ} (hi 
       have he : e = (cst P i).e := by rw [h]
       rw [he]; simp only [cst]; rw [hset, card_insert_of_notMem hin]; push_cast; ring
 
+/-! ## The three item cases -/
+
+lemma ordU_succ (P : Plan I) {i G : ℕ} (hi : i < I.n) :
+    ordU P G i = ordU P G (i + 1) + if P.lead i = G ∧ I.c i ≠ 2 then I.c i / 5 else 0 := by
+  classical
+  unfold ordU
+  by_cases h : P.lead i = G ∧ I.c i ≠ 2
+  · have : (group P G).filter (fun j => i ≤ j ∧ I.c j ≠ 2) =
+        insert i ((group P G).filter (fun j => i + 1 ≤ j ∧ I.c j ≠ 2)) := by
+      ext j; simp only [group, mem_filter, mem_range, mem_insert]; constructor
+      · rintro ⟨⟨h1, h2⟩, h3, h4⟩; by_cases hj : j = i
+        · exact Or.inl hj
+        · exact Or.inr ⟨⟨h1, h2⟩, by omega, h4⟩
+      · rintro (rfl | ⟨⟨h1, h2⟩, h3, h4⟩)
+        · exact ⟨⟨hi, h.1⟩, le_rfl, h.2⟩
+        · exact ⟨⟨h1, h2⟩, by omega, h4⟩
+    rw [this, sum_insert (by simp), if_pos h, add_comm]
+  · have : (group P G).filter (fun j => i ≤ j ∧ I.c j ≠ 2) = (group P G).filter (fun j => i + 1 ≤ j ∧ I.c j ≠ 2) := by
+      ext j; simp only [group, mem_filter, mem_range]; constructor
+      · rintro ⟨⟨h1, h2⟩, h3, h4⟩; refine ⟨⟨h1, h2⟩, ?_, h4⟩
+        rcases Nat.eq_or_lt_of_le h3 with h5 | h5
+        · subst h5; exact absurd ⟨h2, h4⟩ h
+        · omega
+      · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨⟨h1, h2⟩, by omega, h4⟩
+    rw [this, if_neg h, add_zero]
+
+lemma isOpen_ord_part (P : Plan I) {i G : ℕ} (h2 : I.c i = 2) :
+    (∃ j ∈ group P G, i ≤ j ∧ I.c j ≠ 2) ↔ (∃ j ∈ group P G, i + 1 ≤ j ∧ I.c j ≠ 2) := by
+  constructor
+  · rintro ⟨j, hj, h1, h3⟩; refine ⟨j, hj, ?_, h3⟩
+    rcases Nat.eq_or_lt_of_le h1 with h | h
+    · subst h; exact absurd h2 h3
+    · omega
+  · rintro ⟨j, hj, h1, h3⟩; exact ⟨j, hj, by omega, h3⟩
+
+/-- Ordinary item. -/
+lemma step_ord (P : Plan I) (hW : I.W = 100) (hcan : Canon I) {i : ℕ} (hi : i < I.n) (hci : I.c i ≠ 2) :
+    Step ((V I i : ℤ) - V I (i + 1)) (I.c i) (cst P (i + 1)) (cst P i) := by
+  have hm : m2 I i = m2 I (i + 1) := by rw [m2_succ I hi]; simp [hci]
+  have hk := kb_eq P hm
+  have hl := lead_mem_leaders P hi
+  have hcanon := (hcan i hi).resolve_left hci
+  apply step_generic P hW hcan hi hl (x := I.c i / 5)
+  · intro G
+    unfold isOpen; rw [hk]
+    constructor
+    · rintro (⟨j, hj, h1, h3⟩ | h)
+      · rcases Nat.eq_or_lt_of_le h1 with h | h
+        · subst h; right; simp [group] at hj; exact hj.2.symm
+        · exact Or.inl (Or.inl ⟨j, hj, by omega, h3⟩)
+      · exact Or.inl (Or.inr h)
+    · rintro ((⟨j, hj, h1, h3⟩ | h) | rfl)
+      · exact Or.inl ⟨j, hj, by omega, h3⟩
+      · exact Or.inr h
+      · exact Or.inl ⟨i, by simp [group, hi], le_rfl, hci⟩
+  · intro G
+    unfold used resU
+    rw [ordU_succ P hi, hk]
+    by_cases hG : P.lead i = G <;> simp [hG, hci]; ring
+  · simp only [cst]; rw [hk, hm]
+    unfold Choice; left; exact ⟨hci, hcanon.1, hcanon.2.1, hcanon.2.2, rfl, rfl, rfl⟩
+
+/-- Covered two: only the credit falls. -/
+lemma step_covered (P : Plan I) {i : ℕ} (hi : i < I.n) (hci : I.c i = 2)
+    (hcov : m2 I (i + 1) < Dp P (kb P (i + 1))) :
+    Step ((V I i : ℤ) - V I (i + 1)) (I.c i) (cst P (i + 1)) (cst P i) := by
+  classical
+  have hm : m2 I i = m2 I (i + 1) + 1 := by rw [m2_succ I hi]; simp [hci]
+  have hk := kb_covered P hm hcov
+  have hset : openSet P i = openSet P (i + 1) := by
+    ext G; simp only [openSet, mem_filter, isOpen, isOpen_ord_part P hci, hk]
+  have hused : ∀ G, used P G i = used P G (i + 1) := by
+    intro G; unfold used resU; rw [ordU_succ P hi, hk]; simp [hci]
+  have hs := Step.covered (r := (V I i : ℤ) - V I (i + 1)) (cst P (i + 1)) hci (by simp only [cst]; omega)
+  convert hs using 1
+  simp only [cst, SState.mk.injEq]
+  refine ⟨by rw [hset]; ring, by rw [hk, hm]; omega, ?_, by rw [hk]⟩
+  rw [hset]; exact Multiset.map_congr rfl (fun G _ => by rw [hused G])
+
+/-- Uncovered two: buy the next reservation in the FIFO list. -/
+lemma step_buy (P : Plan I) (hW : I.W = 100) (hcan : Canon I) {i : ℕ} (hi : i < I.n) (hci : I.c i = 2)
+    (heq : Dp P (kb P (i + 1)) = m2 I (i + 1)) :
+    Step ((V I i : ℤ) - V I (i + 1)) (I.c i) (cst P (i + 1)) (cst P i) := by
+  classical
+  have hm : m2 I i = m2 I (i + 1) + 1 := by rw [m2_succ I hi]; simp [hci]
+  obtain ⟨hlen, hk⟩ := kb_buy P hm heq
+  obtain ⟨k, hkdef⟩ : ∃ k, kb P (i + 1) = k := ⟨_, rfl⟩
+  rw [hkdef] at hlen hk heq
+  obtain ⟨q, hq⟩ : ∃ q, (RL P)[k] = q := ⟨_, rfl⟩
+  have hqmem : q ∈ RL P := hq ▸ List.getElem_mem hlen
+  have hql := mem_RL hqmem
+  have hGs : q.1 ∈ leaders P := by simp [leaders]; exact hql
+  have htake : (RL P).take (k + 1) = (RL P).take k ++ [q] := by rw [take_succ_RL P hlen, hq]
+  have hDp : Dp P (k + 1) = Dp P k + dlv q.2 := by rw [Dp_succ P hlen, hq]
+  apply step_generic P hW hcan hi hGs (x := szu q.2)
+  · intro G
+    unfold isOpen
+    rw [isOpen_ord_part P hci, hk, hkdef, htake]
+    simp only [List.mem_append, List.mem_singleton]
+    constructor
+    · rintro (h | ⟨p, hp | rfl, hpG⟩)
+      · exact Or.inl (Or.inl h)
+      · exact Or.inl (Or.inr ⟨p, hp, hpG⟩)
+      · exact Or.inr hpG.symm
+    · rintro ((h | ⟨p, hp, hpG⟩) | rfl)
+      · exact Or.inl h
+      · exact Or.inr ⟨p, Or.inl hp, hpG⟩
+      · exact Or.inr ⟨q, Or.inr rfl, rfl⟩
+  · intro G
+    unfold used resU
+    rw [ordU_succ P hi, hk, hkdef, htake, List.filter_append, List.map_append, List.sum_append]
+    by_cases hG : q.1 = G
+    · simp [hG, hci]; ring
+    · simp [hG, hci]
+  · simp only [cst]
+    rw [hk, hkdef, htake, hDp, hm, heq]
+    rcases hq2 : q.2 with _ | _
+    · unfold Choice; right
+      refine ⟨hci, by omega, Or.inl ⟨by simp [szu], by simp [dlv], ?_⟩⟩
+      simp [List.filter_append, hq2]
+    · unfold Choice; right
+      refine ⟨hci, by omega, Or.inr ⟨by simp [szu], by simp [dlv], ?_⟩⟩
+      simp [List.filter_append, hq2]
+
 end Santa
