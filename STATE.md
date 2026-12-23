@@ -19,7 +19,7 @@ Last update: 2026-12-23 ~01:45 UTC (lead)
 | Previous LB (R7 K=2048) | 10,245,617,457 | accepted (D7): replayed E001 (both engines) + A1 full replay; proof audits A1 (Claude) and G1 (Gemini, ACCEPT for all K ≥ 1, part 1 committed before reading A1); adversarial A2 (Codex) 0 overestimates/5,832; not machine-proved |
 | External reference (not adoptable) | 10,245,623,436 (`marco_suson_solution.json`, valid, −40 vs v14) — see E002 | reference only; proves v14 suboptimal |
 | **Gap (accepted)** | **0** (certified optimum, D14) | was 2,139 with R7 K=98,304 |
-| Best R7-family LB | 10,245,621,297 (H=4, K=98,304, accepted); 10,245,621,857 (H=5, K=32768, A1d, replay E006 running) | R7 relaxation gap vs OPT ≈ 1,579–2,139 |
+| Best R7-family LB | 10,245,621,297 (H=4, K=98,304, accepted); 10,245,621,857 (H=C=5, K=32768; E006 both engines agree) | R7 relaxation gap vs OPT = 1,579 |
 
 ## Active assignments (cycle 1, started 2026-12-22)
 See `assignments/`. Lead agent 10416c47-5707-491d-a5fe-0a3cc27dfb84 (workspace wks_744d5c5a5ce4ffb2). Paseo server srv_zcvAqFf6vuZe.
@@ -45,7 +45,7 @@ E005 (D10): R7 K=98,304 both engines started 2026-12-22 ~16:40 UTC, ~3–4 h wal
 ## Cycle 3 (overnight 2026-12-22/23, D12 CPU pre-authorized)
 A1d: where/which R7 relaxation loses the remaining ≈2,139. A2e: long-range UB moves. E005 done: K=98,304 accepted (+75). E006 (started ~00:35 UTC): R7 H=C=5 at K=32768 and K=98,304, both engines (4 containers, 1 CPU each; est. 2–8 h).
 
-H9 ACCEPTED (D14). E006: H=5 K=32768 replays (both engines) still running as consistency check; K=98,304 H=5 runs stopped by lead at ~01:40 UTC (no longer decision-relevant).
+H9 ACCEPTED (D14). E006 done: H=5 K=32768 = 10,245,621,857 on both engines (≤ OPT, consistent); K=98,304 H=5 runs stopped by lead at ~01:40 UTC (no longer decision-relevant).
 
 ## Next action
 Collect E001; collect A1–A3; route strongest claim to independent review; brief Nick.
