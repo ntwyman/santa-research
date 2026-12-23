@@ -98,9 +98,9 @@ value is claimed:** the final value exists only at cut 0.
 | Cutoffs / merges / dropped E / dropped big | 22,032 / 61,299 / 0 / 0 |
 | CPU | 3,842 s in 16 jobs, plus about 60 s for a job killed at the stop |
 
-The v14 search is much heavier than the ub search. In the scan's final 65k
-cuts its clean frontier reaches 0.6–1.9 M states, against at most 85k for ub
-over the same cuts. Its prices run up to about 130 below zero, so the
+The v14 search is much heavier than the ub search. Over cuts 65k → 24k its
+frontier reaches 0.6–1.9 M states. The ub run covered cuts 74,342 → 2,594 in
+two 240-s jobs, with 56k–86k states at those job boundaries. Its prices run up to about 130 below zero, so the
 unlimited clean class (all prices ≤ C_i ≥ 36) holds a much wider price band.
 In the last job the rate fell to about 1.2k cuts per 240 s. Finishing would need
 an estimated 1–1.6 more CPU-h, over A4's 2 CPU-h budget.
