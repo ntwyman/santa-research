@@ -26,7 +26,7 @@ See `assignments/`. Lead agent 10416c47-5707-491d-a5fe-0a3cc27dfb84 (workspace w
 | A3 | Set-partitioning LP / dual cert | claude-opus-5-5 | a3-lp → a3b-hybrid (wks_42b5dba449077541) | 9c16a52d-af94-4250-8953-7a4375f7d7fb | A3 done+merged (0bab25d, 6.8 CPU-min; H1 refuted); A3b done+merged (fa45211, 1.9 CPU-min; H5 parked). Idle, released |
 | G1 | Independent R7 proof review | antigravity gemini-4-neon (fixed credits) | g1-review (wks_e65521ff6e52d340) | 5e89cade-3366-42fb-9efd-5c9a78cbaccb | done+merged: ACCEPT all K. Closed |
 | G2 | Short review of F15 (trim optimality) | antigravity gemini-4-neon (fixed credits) | g2-review (wks_f4fa75b84d413f57) | ce14a5b2-8588-4c68-aa28-116ea28a6ca3 | done+merged: F15 refuted. Closed |
-| G3 | Independent proof review of H9 | antigravity gemini-4-neon | g3-review (wks_861c9e0845ca2557) | 9b292df2-7ef7-4fc0-9354-fd79faa7b832 | running |
+| G3 | Independent proof review of H9 | antigravity gemini-4-neon | g3-review (wks_861c9e0845ca2557) | 9b292df2-7ef7-4fc0-9354-fd79faa7b832 | done+merged: ACCEPT-WITH-CONDITIONS (full replay; met by E007). Idle |
 
 ## Budget (provisional, start_here.md §6)
 ≤3 concurrent specialists; per run ≤5 min wall, 2 CPU, 4 GiB; cycle target ≤30 CPU-min solver work.
