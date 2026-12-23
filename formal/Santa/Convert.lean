@@ -561,4 +561,78 @@ lemma step_buy (P : Plan I) (hW : I.W = 100) (hcan : Canon I) {i : ℕ} (hi : i 
       refine ⟨hci, by omega, Or.inr ⟨by simp [szu], by simp [dlv], ?_⟩⟩
       simp [List.filter_append, hq2]
 
+/-! ## The path, its excess bound, and the volume data -/
+
+/-- Rises as integers. -/
+def riseZ (I : Inst) (i : ℕ) : ℤ := (V I i : ℤ) - V I (i + 1)
+
+/-- Volume slack in pounds. -/
+def slackZ (I : Inst) (i : ℕ) : ℤ := 100 * (V I i : ℤ) - S I i
+
+lemma S_n (I : Inst) : S I I.n = 0 := by
+  unfold S; rw [Finset.sum_eq_zero]; intro j hj; simp at hj; omega
+
+lemma step_all (P : Plan I) (hW : I.W = 100) (hcan : Canon I) {i : ℕ} (hi : i < I.n) :
+    Step (riseZ I i) (I.c i) (cst P (i + 1)) (cst P i) := by
+  unfold riseZ
+  by_cases hci : I.c i = 2
+  · by_cases hcov : m2 I (i + 1) < Dp P (kb P (i + 1))
+    · exact step_covered P hi hci hcov
+    · exact step_buy P hW hcan hi hci (by have := kb_spec P (i + 1); omega)
+  · exact step_ord P hW hcan hi hci
+
+lemma cst_start (P : Plan I) (hW : I.W = 100) : cst P I.n = ⟨0, 0, 0, 0⟩ := by
+  classical
+  have hm : m2 I I.n = 0 := by
+    unfold m2; rw [card_eq_zero]; ext j; simp; omega
+  have hk : kb P I.n = 0 := by
+    apply le_antisymm (Nat.find_min' _ (by rw [hm]; exact Nat.zero_le _)) (Nat.zero_le _)
+  have hV : V I I.n = 0 := by unfold V; rw [S_n, hW]
+  have hset : openSet P I.n = ∅ := by
+    ext G; simp only [openSet, mem_filter, Finset.notMem_empty, iff_false, not_and, isOpen, hk]
+    intro _; push Not
+    refine ⟨fun j hj h => ?_, by simp⟩
+    simp [group] at hj; omega
+  simp only [cst, hset, hk, hm, hV]
+  simp [Dp]
+
+/-- **The reservation path of a plan.** -/
+noncomputable def planPath (P : Plan I) (hW : I.W = 100) (hcan : Canon I) : CPath I.n I.c (riseZ I) where
+  st := cst P
+  start := cst_start P hW
+  step := fun i hi => step_all P hW hcan hi
+
+/-- **Conversion bound**: the path's excess never exceeds the plan's (`B_t(π) ≤ B_t(P)`). -/
+theorem planPath_exc (P : Plan I) (hW : I.W = 100) (hcan : Canon I) (t : ℕ) :
+    ((planPath P hW hcan).st t).e ≤ exc P t := by
+  classical
+  show ((openSet P t).card : ℤ) - V I t ≤ exc P t
+  unfold exc
+  have hsub : openSet P t ⊆ (leaders P).filter (fun j => t ≤ j) := by
+    intro G hG
+    simp only [openSet, mem_filter] at hG ⊢
+    refine ⟨hG.1, ?_⟩
+    rcases hG.2 with ⟨j, hj, h1, -⟩ | ⟨p, hp, rfl⟩
+    · simp [group] at hj; rw [← hj.2]; exact le_trans h1 (P.le_lead j hj.1)
+    · rcases Nat.lt_or_ge I.n t with ht | ht
+      · exfalso
+        have hm : m2 I t = 0 := by unfold m2; rw [card_eq_zero]; ext j; simp; omega
+        have hk : kb P t = 0 := Nat.le_zero.mp (Nat.find_min' _ (by rw [hm]; exact Nat.zero_le _))
+        rw [hk] at hp; simp at hp
+      · exact (bought_ge P ht hp).1
+  have := card_le_card hsub
+  unfold B; push_cast; omega
+
+/-- **Volume data** of a canonical instance with `W = 100`. -/
+theorem vol_canonical (hW : I.W = 100) (hcan : Canon I) : Vol I.n I.c (riseZ I) (slackZ I) where
+  s_n := by unfold slackZ; rw [S_n]; unfold V; rw [S_n, hW]; simp
+  s_step := by
+    intro i hi
+    unfold slackZ riseZ
+    rw [S_succ hi]; push_cast; ring
+  s_range := by
+    intro i _
+    unfold slackZ V; rw [hW]
+    constructor <;> omega
+
 end Santa

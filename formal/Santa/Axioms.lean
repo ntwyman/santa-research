@@ -13,3 +13,9 @@ import Santa
 #print axioms Santa.pressureCeiling_rise
 #print axioms Santa.code_sim
 #print axioms Santa.certificate_concrete
+#print axioms Santa.planPath_exc
+#print axioms Santa.step_all
+#print axioms Santa.vol_canonical
+#print axioms Santa.step_obligation
+#print axioms Santa.seed_obligation
+#print axioms Santa.optimality_canonical
