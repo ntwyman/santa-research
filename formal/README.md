@@ -1,4 +1,4 @@
-# Lean 4 formalisation of the optimality certificate (A1f)
+# Lean 4 formalisation of the optimality certificate (A1f, extended by A1g)
 
 Lean `leanprover/lean4:v4.34.0` with Mathlib `v4.34.0` (rev `5ed2965`), reused prebuilt from `~/src/mil`.
 **Everything in this directory is sorry-free and axiom-free beyond Lean's standard three**
@@ -9,7 +9,7 @@ Lean `leanprover/lean4:v4.34.0` with Mathlib `v4.34.0` (rev `5ed2965`), reused p
 ```sh
 cd formal
 mkdir -p .lake && ln -s ~/src/mil/.lake/packages .lake/packages   # once; reuses the prebuilt Mathlib
-lake build                                                         # ~13 s wall on the Mac Studio
+lake build                                                         # ~19 s wall on the Mac Studio
 lake env lean Santa/Axioms.lean                                    # prints the axioms of the key theorems
 ```
 
@@ -42,48 +42,67 @@ revision and never downloads or rebuilds Mathlib. Total Lean CPU for this work w
 | | `optimality_of_path` | A real path with excess ≤ that of a plan P and d₀ ≥ 0 ⇒ **cost U ≤ cost P** |
 | | **`optimality`** | **End to end:** under the obligations below, **∀ P, cost U ≤ cost P** |
 
-## What is assumed: the hypotheses of `Santa.optimality`
+## A1g additions (items 1 and 2 of the A1f "Next" list)
 
-These are exactly what the C++ run and the conversion must satisfy. Each is stated as a hypothesis, not an axiom.
+| File | Theorem | Statement |
+|---|---|---|
+| `Rooms.lean` | `Choice`, `Step`, `codeSucc` | The certificate's item table; unrestricted legal moves; the moves the search generates: exact fill exclusive, otherwise any room `y ≥ x` or an opening after `mergeOpen` (identity, or a merge of two rooms: `MergeOK`) |
+| | `Dom` | **Room-multiset simulation**: A's rooms (real bins) plus `k` deferred openings (virtual bins of 20) hold all of B's rooms; equal credit; same class; `A.e + k = B.e` |
+| | `dom_place_real/virtual`, `dom_open`, `dom_covered` | Mimicking any legal move preserves `Dom` |
+| | `dom_exact_real/virtual/open` | **The exact-fill exchange** against each kind of move (a deferred opening becomes a virtual bin) |
+| | `dom_merge`, `merge_pack`, `dom_seed` | **Dominance skip / full-array merge**, and **single-room return seeds**, preserve `Dom` |
+| | **`code_sim`** | If `Dom A B` and B makes any legal move, some **generated** successor of A dominates the result |
+| `Bridge.lean` | `CPath`, `Vol`, `CPath.toReal` | Concrete paths (legal steps from the empty start) give `RealPath`s, with every axiom proved (slack identity along the path; e ≥ 0; e_lb; e_lb_paid; class monotone) |
+| | `ExpandSem`, `SeedSem` | **Table semantics**, the precise statement of what the search must implement |
+| | **`step_obligation`, `seed_obligation`, `start_obligation`** | `H_step`, `H_seed`, `H_start` **proved** relative to that semantics, with `Follows i σ := Dom σ (π.st i)`. The dominance skip is handled by a terminating chain argument on the room count. |
+| | `certificate_concrete` | `d₀ ≥ 0` for every concrete path, under the table semantics |
+| `Convert.lean` | `types`, `RL`, `Dp`, `kb` | The **FIFO reservation schedule** of an arbitrary plan: packets per group; leaders in decreasing order; purchases by cut i = least prefix whose deliveries cover the twos at ≥ i |
+| | `supply_ge`, `bought_ge` | Supply ≥ demand, and **bought reservations belong to groups with maximum ≥ i** (prefix split plus `hall_supply`) |
+| | `group_fits`, `used_le` | Each group's ordinary units plus its reservation units fit in 20 |
+| | `step_ord`, `step_covered`, `step_buy`, `step_all` | Each scan step of the closed-form path is a legal `Step` |
+| | **`planPath`, `planPath_exc`** | **Conversion theorem:** for every plan P there is a concrete reservation path with **e_t(π) ≤ e_t(P)** at every cut |
+| | `vol_canonical` | Volume data (s_n = 0, slack recursion, 0 ≤ s < 100) for W = 100 |
+| `Final.lean` | **`optimality_canonical`** | **End to end:** for a canonical instance (`Canon`, W = 100) and incumbent U, the table semantics + ceiling data facts + reported final values ⇒ **∀ P, cost U ≤ cost P** |
 
-1. **Data facts:** `hu1` (u ≥ 1), `hJC` (J ≤ C), `hJg` (J_j ≤ J_{j+1} + g_j), `hg1` (g ≤ 1), `hCrise` (proved for
-   the pressure formula by `pressureCeiling_rise`), `hJ0` (J₀ ≥ −1; the run reports J₀ = 0), and `hfinal` (all final
-   prices ≥ 0; the run reports M = 0).
-2. **Conversion (`cert`, first component).** For every plan P there is a real path π (the reservation path) with
-   e_t(π) ≤ e_t(P). π must satisfy the `RealPath` axioms: price recursion, e ≥ 0, `e_lb`, `e_lb_paid` and
-   `paid_mono`.
-   *Proved ingredients:* `exc_step`, `slack_step`, `paid_zero_slack`, the packet lemmas, `fifo_cover` and
-   `hall_supply`.
-   *Not formalised:* constructing π from P (the FIFO reassignment of twos and the reopening of groups) and the proof
-   that its suffix counts satisfy B_t(π) ≤ B_t(P).
-3. **`H_start`.** The empty key with price 0 is in the cut-n table.
-4. **`H_seed`.** For each return-range excess, the implementation inserts a seed at the class-specific price
-   `seedBase + 1 + u_i(e_i − b_i)`, whose single room "follows" π. Proved here: the seed room is ≥ π's total room
-   (`seed_clean`, `seed_paid`), and the excess range and price arithmetic (`return_arith`).
-5. **`H_step`.** Expansion, including dominance skipping, exact-fill exclusivity and the two-smallest merge, keeps a
-   successor that follows π with excess ≤ e_i(π), the same class, and price ≤ p + charge. Proved here: only the
-   capacity cores (`exact_fill_*`, `single_room`). *Not formalised:* the continuation-level exchange argument (a
-   deferred opening lowers excess) and the room-multiset semantics of `Follows`.
-6. **`H_keep`.** A generated pair that passes `p + h_i(e) ≤ A` (and `p + f_i(e) ≤ J_i` if paid) is retained at no
-   higher price. This holds for key minimisation and for the paid rank cutoff, since every kept score is ≤ J_i.
+`optimality_canonical` no longer assumes the conversion (`hconv`), the `Follows` semantics, or `H_step`, `H_seed`,
+`H_start`. Its remaining hypotheses are listed below.
 
-The predicate `Follows` is abstract. The theorem holds for *any* choice, but obligations 3–6 are only meaningful for
-the intended one: "the key's rooms can carry π's remaining contents".
+## What is assumed: the hypotheses of `Santa.optimality_canonical`
 
-## The gap between the Lean theorem and the C++ run
+1. **Instance:** `Canon I` (every size is 2 or a positive multiple of 5 that is ≤ 100), `W = 100`, `n > 0`.
+2. **Ceiling data `D`:** `n`, `u` (= L+1 at 0, 1 elsewhere), `b = exc U`, `r` (rises), `zs` (zero slack) match the
+   instance. `J ≤ C`; `J_j ≤ J_{j+1} + g_j`; `g ≤ 1`; `C_j ≤ C_{j+1} + 1` (proved for the pressure formula by
+   `pressureCeiling_rise`).
+3. **Table semantics of the run** (`Gen i` = generated pairs, `T i` = retained pairs at cut i):
+   * `ExpandSem`: every retained key either has **all** its `codeSucc` successors in `Gen i` at the charged price, or
+     is skipped because a retained key of no higher price, with equal e, c and w, has two of its rooms merged;
+   * `SeedSem`: the clean and paid single-room return seeds, at the stated prices, for every return-range excess and
+     every credit c ≤ 4;
+   * the empty key at price 0 is in `T n`;
+   * `hK`: a generated pair passing the `h` test (and the `f` test if paid) is retained at no higher price.
+4. **Reported values:** all final prices ≥ 0 and J₀ ≥ −1 (the run reports M = 0 and J₀ = 0).
 
-* **Implementation trust (covered separately by an independent reimplementation).** That `road.cpp` really
-  satisfies obligations 3–6 at every one of the 300,000 cuts: correct `after`/`extra` arrays (these equal `h`/`f`
-  with u₀ = 4 and the realized C, J, g); zero omitted width/excess transitions; hashing; checkpoint continuity;
-  64-bit range. Lean works in unbounded ℤ.
-* **Mathematical pieces not yet in Lean.**
-  - (i) The reservation-path construction and B_t(π) ≤ B_t(P) (obligation 2). Its combinatorial core (FIFO, Hall,
-    packets) is proved.
-  - (ii) The exchange and dominance arguments at the level of continuations, and the room-multiset semantics of
-    `Follows` (obligations 4–5 beyond their arithmetic).
-  - (iii) The key encoding (23 five-bit slots plus one 13-bit large slot) is implementation, not mathematics.
-* **Data.** That `D` is built from the canonical sizes and `data/ub_a2b.json`, and that the final table and J₀ are
-  as reported. Lean does not read the 300k data or replay the run.
+## The remaining gap between the Lean theorem and the C++ run
+
+* **That `road.cpp` implements the table semantics (3)** at all 300,000 cuts. This is implementation trust, covered
+  by the independent reimplementation; Lean does not execute or read the run. Known representation differences that
+  a checker or reviewer must bridge:
+  - (a) **Zero rooms.** Lean keys keep rooms of size 0 (e.g. after an exact fill); the C++ omits them. The bridge is
+    a short lemma, *not formalised*: a 0-capacity bin can hold only 0-rooms, so dropping it preserves `Dom` as long
+    as another bin exists.
+  - (b) The C++ `dominated()` compares keys within the same (e, c) layer. Lean's skip clause also requires equal w,
+    which holds because w is determined by the key through the slack identity. Lean seeds now carry exactly that
+    implied waste (0 for clean, T − 5v for paid).
+  - (c) The C++ merges the **two smallest** rooms before an opening when the array is full. This is an instance of
+    `MergeOK`.
+  - (d) The C++ applies the h test during expansion, skipping a state whose non-opening successor already fails;
+    by monotonicity of h this is equivalent to `hK`. Its `after`/`extra` arrays must equal Lean's `h`/`f` for the
+    run's `D`.
+  - (e) **Zero omissions** (no transition dropped by the width or excess caps) are required for `ExpandSem` to
+    hold.
+* **Data:** that `D` and the instance are built from `data/santas_list_capacities.json` and `data/ub_a2b.json`, and
+  that the reported final values are as stated.
+* **Arithmetic:** Lean uses ℤ; the C++ uses int64 (range argument in `certificate.md`).
 
 ## Notes
 
