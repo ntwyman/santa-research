@@ -1,7 +1,7 @@
 // A4b physical beam: a feasible partition for sizes in {2} U 5Z, W % 5 == 0.
 // Same reservation transitions as cert.cpp (exact fill on, no seeds, no merges);
 // keeps the K best states per cut by price + volume projection; traceback.
-// Usage: beam --W W --L L --K K --E E --D D < input(n sizes) > plan.json
+// Usage: beam --W W --L L --K K --E E --D D [--pairs-below P] < input(n sizes) > plan.json
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -71,6 +71,7 @@ static inline void remove_room(Key& k, int y) {
 static inline bool add_room(Key& k, int y) {
   if (y <= 0) return true;
   if (y < NCNT) {
+    if (k.cnt[y] == 255) return false;  // multiplicity overflow
     k.cnt[y]++;
   } else {
     if (k.big[NBIG - 1] != 0) return false;
@@ -172,14 +173,15 @@ struct Table {
 int main(int argc, char** argv) {
   ll W = 100, L = 3, K = 1024;
   int E = 14, D = 23;
+  long pairs_below = -1;  // allow size-5 pair reservations only for i < this (-1: everywhere)
   for (int a = 1; a + 1 < argc; a += 2) {
     std::string s = argv[a];
     ll v = atoll(argv[a + 1]);
     if (s == "--W") W = v; else if (s == "--L") L = v; else if (s == "--K") K = v;
-    else if (s == "--E") E = (int)v; else if (s == "--D") D = (int)v;
+    else if (s == "--E") E = (int)v; else if (s == "--pairs-below") pairs_below = (long)v; else if (s == "--D") D = (int)v;
     else { fprintf(stderr, "bad arg %s\n", s.c_str()); return 2; }
   }
-  CHECK(W % 5 == 0 && W >= 10 && W <= 5 * NCNT && E >= 0 && E <= 250 && D >= 1 && K >= 1);
+  CHECK(W % 5 == 0 && W >= 10 && W <= 5 * NCNT && E >= 0 && E <= 250 && D >= 1 && K >= 1);  // D may exceed 255: per-size counts are capped instead
   const int RU = (int)(W / 5);
   long n;
   CHECK(scanf("%ld", &n) == 1 && n > 0);
@@ -233,14 +235,15 @@ int main(int argc, char** argv) {
         }
         for (int y = x + 1; y < NCNT; y++) {
           if (!k.cnt[y]) continue;
-          Key k2 = k; k2.c = (uint8_t)c2; remove_room(k2, y); add_room(k2, y - x);
+          Key k2 = k; k2.c = (uint8_t)c2; remove_room(k2, y);
+          if (!add_room(k2, y - x)) { dropped++; continue; }
           emit(k2, t, d + ui * t, p, (uint8_t)(y | flag));
         }
       }
       Key k2 = k; k2.c = (uint8_t)c2;
       if (RU - x > 0) {
         if (nrooms(k2) >= D) { dropped++; return; }
-        add_room(k2, RU - x);
+        if (!add_room(k2, RU - x)) { dropped++; return; }
       }
       emit(k2, t + 1, d + ui * (t + 1), p, (uint8_t)(0 | flag));
     };
@@ -251,7 +254,10 @@ int main(int argc, char** argv) {
       uint32_t p = (uint32_t)idx;
       if (a[i] == 2) {
         if (k.c > 0) { Key k2 = k; k2.c--; emit(k2, t, d + ui * t, p, 255); }
-        else { place(k, d, t, 1, 1, p, 0); place(k, d, t, 2, 4, p, 64); }
+        else {
+          if (pairs_below < 0 || i < pairs_below) place(k, d, t, 1, 1, p, 0);
+          place(k, d, t, 2, 4, p, 64);
+        }
       } else place(k, d, t, a[i] / 5, k.c, p, 0);
     }
     // keep the K best by price + projection
@@ -264,6 +270,7 @@ int main(int argc, char** argv) {
       rank.resize(K);
     }
     std::sort(rank.begin(), rank.end());
+    if (rank.empty()) fprintf(stderr, "empty at i=%ld a=%d prev=%zu e0=%d r=%lld\n", i, a[i], prev.size(), prev.size() ? prev.keys[0].e : -1, ri);
     CHECK(!rank.empty());
     Table nxt; nxt.reset(rank.size());
     par[i].resize(rank.size()); act[i].resize(rank.size());

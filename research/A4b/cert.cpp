@@ -82,6 +82,7 @@ static inline void remove_room(Key& k, int y) {
 static inline bool add_room(Key& k, int y) {
   if (y <= 0) return true;
   if (y < NCNT) {
+    if (k.cnt[y] == 255) return false;  // multiplicity overflow
     k.cnt[y]++;
   } else {
     if (k.big[NBIG - 1] != 0) return false;
@@ -268,7 +269,7 @@ int main(int argc, char** argv) {
     for (size_t j = 1; j < P.Ksched.size(); j++) CHECK(P.Ksched[j].second < P.Ksched[j - 1].second);
     CHECK(P.Ksched.back().second == 0);
   }
-  CHECK(P.D >= 2 && P.E >= 0 && P.E <= 200 && P.gper >= 1 && P.cdiv >= 1 && P.A >= 0);
+  CHECK(P.D >= 2 && P.E >= 0 && P.E <= 250 && P.gper >= 1 && P.cdiv >= 1 && P.A >= 0);
   CHECK(P.W % 5 == 0 && P.W >= 10 && P.W <= 5 * NCNT && P.L >= 0 && P.L <= 1000000);
   const ll W = P.W, RU = P.W / 5;  // capacity and room units per group
 
