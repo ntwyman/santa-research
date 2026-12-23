@@ -188,3 +188,49 @@ sh "$d/series.sh" big fixed 5 fixed-20261223-300000-100-3-384-4096-3000
   including item lists, seed 20261223 for the random cases. Both
   packet searches matched all 122 subset optima. These tests
   exercise implementations. They do not prove correctness at scale.
+
+## Result and resource accounting
+
+Of the 21 W=100, L=3 trials through 100k, H9 closed 20 on the first
+pass and 21 after one scored retry. R7 closed 13. Its remaining
+gaps at 100k were 16, 21 and 78. All 60 primary 1k grid results closed
+with H9, including three points already in the main series. The
+unpaired fixed 300k run closed at 10,241,253,958 minutes. The single
+300k observation, nested lengths and repeated grid inputs restrict
+what can be inferred about other distributions. See the
+[report](../../research/A2g/README.md) for individual scores,
+timings and the fixed-K control.
+
+Total across 72 container jobs was **10,463.9468 CPU s** (2.907
+CPU-h out of 3) and **10,516.9959 summed wall s**. Maximum individual
+wall was 207.0929 s. All exit codes were zero. R7 stream jobs alone
+used 7,512.7115 CPU s. All new equalities remain author-only.
+
+## Audit and hashes
+
+After a fresh run use these host-side checks in the repository root.
+The collection script replaces the compact tables with the new
+measurements. The local audit rechecks each saved partition and its
+input. The terminal scan expects the native little-endian 32-byte
+state layout used by the image.
+
+```sh
+python3 -B research/A2g/checkpoint.py
+python3 -B research/A2g/summary.py --local --final
+python3 -B research/A2g/trace.py
+python3 -B research/A2g/loading.py
+python3 -B research/A2g/audit.py
+```
+
+For the committed evidence alone, before a rerun, use
+
+```sh
+shasum -a 256 -c experiments/E-A2g/SHA256SUMS
+python3 -B research/A2g/audit.py
+```
+
+The [manifest](SHA256SUMS) covers the repository histogram source,
+solvers, scripts, reports and compact CSV files. Input and witness
+hashes appear in the two beam tables. The table-only audit regenerates
+inputs, checks continuity, method coverage, arithmetic and CPU totals.
+It does not reconstruct plans or independently re-solve a large case.
