@@ -35,6 +35,7 @@ def paired(final,local):
     r7=groups_by(table('r7'),'kind seed')
     lower=groups_by(table('r7_values'),'kind seed n')
     methods=groups_by(table('h9'),'kind seed n W L k tail free')
+    retries=groups_by(table('strong'),'kind seed n W L')
     result=[]
     for u in table('upper'):
         key=tuple(u[k] for k in 'kind seed n W L k tail free'.split())
@@ -75,8 +76,21 @@ def paired(final,local):
             sec=number(rows[:ix],'cpu_s')+Decimal(val['cpu_batch'])
             x.update(r7=y,r7gap=ub-y,r7_s=sec,
                      r7_rss_bound=max(int(r['rss_kib']) for r in rows[:ix+1]))
+        best=ub
+        for retry in retries.pop(key[:5],[]):
+            assert retry['sha']==u['sha'] and int(retry['vol'])==vol
+            if local:
+                spec=label(kind,seed,n,W,L,retry['k'],retry['tail'],retry['free'])
+                raw=(root/'local'/(spec+'.plan')).read_bytes()
+                assert digest(raw)==retry['plan']
+                assert score(s,json.loads(raw),W,L)==int(retry['ub'])
+            best=min(best,int(retry['ub']))
+        assert max(x.get('r7',vol),x.get('h9',vol))<=best
+        x['best']=best
+        if 'h9' in x: x['final_h9_gap']=best-x['h9']
+        if 'r7' in x: x['final_r7_gap']=best-x['r7']
         result.append(x)
-    assert not methods
+    assert not methods and not retries
     return sorted(result,key=lambda r: (r['seed'],r['n'],r['kind'],r['W'],r['L']))
 
 
