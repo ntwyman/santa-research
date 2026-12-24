@@ -96,4 +96,13 @@ All computation ran in a network-less Docker sandbox. Every decision is recorded
 Two Codex usage-limit pauses were recovered from committed checkpoints without loss.
 
 ## References
-See the annotated bibliography in `research/A5/literature.md`. Several page ranges and DOIs are marked unverified there and must be checked before publication.
+- Bergman, D., Cire, A.A., van Hoeve, W.-J., Hooker, J.N. (2014). Optimization bounds from binary decision diagrams. *INFORMS J. Computing* 26(2):253–268. doi:10.1287/ijoc.2013.0561
+- Christofides, N., Mingozzi, A., Toth, P. (1981). State-space relaxation procedures for the computation of bounds to routing problems. *Networks* 11(2):145–164. doi:10.1002/net.3230110207
+- Hamaguchi, S., Katoh, N. (1998). A capacitated vehicle routing problem on a tree. *ISAAC '98*, LNCS 1533:399–407. doi:10.1007/3-540-49381-6_42
+- Korf, R.E. (1985). Depth-first iterative-deepening: an optimal admissible tree search. *Artificial Intelligence* 27(1):97–109. doi:10.1016/0004-3702(85)90084-0
+- Labbé, M., Laporte, G., Mercure, H. (1991). Capacitated vehicle routing on trees. *Operations Research* 39(4):616–622. doi:10.1287/opre.39.4.616
+- Morin, T.L., Marsten, R.E. (1976). Branch-and-bound strategies for dynamic programming. *Operations Research* 24(4):611–627. doi:10.1287/opre.24.4.611
+- Ukkonen, E. (1985). Algorithms for approximate string matching. *Information and Control* 64(1–3):100–118. doi:10.1016/S0019-9958(85)80046-2
+- Uzsoy, R. (1994). Scheduling a single batch processing machine with non-identical job sizes. *Int. J. Production Research* 32(7):1615–1635. doi:10.1080/00207549408957026
+
+Bibliographic details were checked against publisher metadata. An annotated bibliography of related work is in `research/A5/literature.md`.
