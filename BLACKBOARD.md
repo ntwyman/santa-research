@@ -67,6 +67,7 @@ x_t = B_t − ⌈S_t/W⌉ ≥ 0. Current UB−volume = 47,630; R7 claims 41,611 
 - D14 (lead, 2026-12-23): accept H9. The plan `data/ub_a2b.json` (10,245,623,436) is the certified global optimum of the canonical instance: author proof (Codex) + two independent proof/implementation reviews from other families (Gemini, Claude) + adversarial testing + independent full replay. Not machine-checked. Presentation fixes requested by reviewers (J_0 in terminal formula; monotonicity of h,f in e; reconcile nonincreasing vs rising ceilings; J_0+1 fallback covers clean paths) are non-blocking.
 - D15 (lead): stop E006 K=98,304 H=5 runs (no longer decision-relevant); keep K=32768 H=5 replays as consistency check.
 - D16 (lead): optimality certificate now also independently reproduced by clean-room code (F22); verification follow-up complete. Not resuming A4 v14 control (low information value).
+- D17 (lead, 2026-12-24): wrap-up per owner — README, final write-up with verified references, release tag v1.0-certified-optimum, archive specialist workspaces.
 
 ## Queue
 1. Finish E001 (R7 full replay, both engines). 2. A1/A2/A3 first-cycle assignments (see STATE.md). 3. H4 targeted exact window re-optimisation — launch when a specialist slot frees.

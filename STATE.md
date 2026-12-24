@@ -1,6 +1,6 @@
 # STATE — santa-research checkpoint
 
-Last update: 2026-12-23 ~01:45 UTC (lead)
+Last update: 2026-12-24 (lead) — **PROJECT WRAPPED UP**, release tag `v1.0-certified-optimum`
 
 ## Checkpoint
 
@@ -63,7 +63,10 @@ Budget (lead-set): ≤ 4 CPU-h.
 | A5 | Literature / novelty check (web, generic queries only) | Opus | a5-literature (wks_afbe022a9e58db22) | 1097509f-abf3-4e97-bc8c-82de03978093 | done+merged (F23). Idle |
 | A4b | Independent review + stress test of A2g generality (≤3 CPU-h) | Opus | a4b-general-review | e4bcfce8-89a4-47a6-b54e-4bcc1cd6407f | done+merged (F24, 2.6 CPU-h). Idle |
 
-**Cycle 5 complete** (2026-12-23 ~19:30 UTC): ≈2.6 CPU-h used of 4. No active work.
+**Cycle 5 complete** (2026-12-23 ~19:30 UTC): ≈2.6 CPU-h used of 4.
+
+## Wrap-up (2026-12-24)
+README added; write-up finalised with verified references (A5b); Lean project builds from main; all specialist worktrees clean and merged, Paseo workspaces archived; release tag `v1.0-certified-optimum`. No active work, no schedules. Possible future work: README §"Possible follow-ups" in reports/cycle2-3.md and A4b next steps (adaptive room width; clean-class cap) for hard families.
 
 ## Next action
 Collect E001; collect A1–A3; route strongest claim to independent review; brief Nick.

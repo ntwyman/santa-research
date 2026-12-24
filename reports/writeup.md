@@ -1,6 +1,6 @@
 # Certified optimum for a 300,000-item ordered capacitated partition problem
 
-*Draft write-up, santa-research, 2026-12-23. Every figure has a record in this repository (see `STATE.md`, `BLACKBOARD.md`).*
+*Write-up, santa-research, 2026-12-24. Every figure has a record in this repository (see `STATE.md`, `BLACKBOARD.md`).*
 
 ## 1. Problem
 
@@ -50,7 +50,7 @@ Afterwards, sweeps of every 1k and 2k window, aligned and shifted, found no furt
 - up to ten residual slots, in units of 5 lb;
 - credit for size-2 items, which are bought as 5- or 10-lb "reservations" (an exact change of representation).
 
-Above K states per level, the extra states are pooled into one optimistic state per credit value. The bound is valid for every K and every 3 ≤ H ≤ 5 with C ≤ H. Two independent reviews (Claude, Gemini) and adversarial exact testing (Codex) support this; it is reviewed, not machine-checked. In literature terms, Round 7 is a width-limited relaxed decision diagram over a state-space relaxation.
+Above K states per level, the extra states are pooled into one optimistic state per credit value. The bound is valid for every K and every 3 ≤ H ≤ 5 with C ≤ H. Two independent reviews (Claude, Gemini) and adversarial exact testing (Codex) support this; it is reviewed, not machine-checked. In literature terms, Round 7 is a width-limited relaxed decision diagram [Bergman et al. 2014] over a state-space relaxation [Christofides, Mingozzi & Toth 1981].
 
 At H = 4 the gains from raising K collapsed: +2,598, +1,167, then +75. Diagnosis showed that the binding relaxation at large K is the exit from the aggregate bucket. Raising H to 5 recovered +560. Cheap alternative state-selection rules did not help, even though small counterexamples show that cost ranking is not optimal in general. The family's best value, 10,245,621,857, lies 1,579 below the optimum.
 
