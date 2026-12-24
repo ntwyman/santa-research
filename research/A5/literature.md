@@ -4,7 +4,10 @@ Author: A5 (claude-opus-5-5), branch `a5-literature`. CPU: none (web search only
 mathematical queries; no repository content, data or names were sent out).
 Evidence labels: **[V]** bibliographic details confirmed by a search result in this session (title,
 venue, year; DOI where shown). **[M]** from memory, not re-verified this session. **[D]** derived here,
-elementary, not reviewed. Statements about a paper's *content* rest on abstracts and secondary summaries
+elementary, not reviewed. **Cycle-5 reference check (A5b, 2026-12-24):** every bibliography entry's
+authors, year, venue, volume/issue, pages and DOI were checked against publisher metadata (Crossref;
+DataCite for LIPIcs) or DBLP. Results are marked **[V]** (confirmed) or **[unverified-after-check]**.
+Statements about a paper's *content* rest on abstracts and secondary summaries
 unless stated. I did not read any full paper end to end.
 
 ## 1. The problem is known: 1|p-batch, s_j, b|C_max with p_j = L+1+j (≡ CVRP on a half-line)
@@ -52,11 +55,14 @@ Applicability caveats: in the batching literature p_j is arbitrary; nothing ther
   Muter [5] uses column-and-cut generation. Trindade et al. [6] use an arc-flow model whose size depends
   on the numbers of distinct sizes θ and distinct processing times δ, not on n. This solves very large n
   only when δ is small. Their reported scale (up to 10⁸ jobs) is from the abstract and not checked.
-  **[M/unverified]** Uzsoy's heuristics include FFLPT (first-fit in longest-processing-time order).
+  **[unverified-after-check]** Uzsoy's heuristics include FFLPT (first-fit in longest-processing-time
+  order). A secondary source says only that he proposed "bin-packing-based heuristics" for makespan.
   This is the batching name for the "farthest-first" construction.
 - Unit sizes are easy: with identical job sizes, full batches in LPT order are optimal. This is
-  classical, and [7] treats bounded p-batching (DP for ΣC_j). **[M]** I did not verify which paper is
-  the canonical citation for makespan.
+  classical, and [7] treats bounded p-batching (DP for ΣC_j). **[unverified-after-check]** The likely
+  canonical citation for full-batch LPT is Lee, Uzsoy & Martin-Vega (1992), *Operations Research*
+  40(4):764–775, doi:10.1287/opre.40.4.764 [V bibliographic]. I could not confirm that it contains the
+  makespan result.
 
 **Kaggle/Santa.** The Kaggle Santa series includes *Packing Santa's Sleigh* (2013–14, 3D packing with
 an ordering requirement) and *Santa's Uncertain Bags* (Dec 2016, stochastic weights). Neither has the
@@ -100,7 +106,8 @@ three relaxation conditions there are what R7's witness-preservation proof estab
 "Excess level 0..H−1 plus aggregate bucket" is a CMT-style state-space relaxation [13] of the excess
 coordinate. The observed K-saturation (+2,598, +1,167, +75) fits the known behaviour of relaxed DDs:
 bound quality depends on *which* nodes merge, not only on width. Recent work on merge heuristics
-(CP 2024, Nafar & Römer, seen only as a search snippet, **[unverified]**) addresses this.
+(Nafar & Römer, *CP 2024*, LIPIcs 307, 21:1–21:17, doi:10.4230/LIPIcs.CP.2024.21 [V bibliographic;
+content seen only in a snippet]) addresses this.
 
 **Reservations.** Replacing size-2 items with 5/10 reservations is an optimum-preserving change of
 representation that rests on divisibility, since every other size is a multiple of 5. Loose analogues
@@ -115,7 +122,9 @@ That R7 beats LP+V on the tested small instances is consistent with this. It is 
 found no paper reporting it for this problem. That the Lagrangian hybrid adds nothing is consistent
 with Geoffrion [12]: the Lagrangian bound equals optimisation over the convex hull of the kept
 subproblem. **[D]** If the R7 relaxation already dominates on the dualised rows, no gain is expected.
-Arc-flow [6] has an LP that is generally expected to equal the DW (pattern) LP **[M]**, so it would
+Arc-flow [6] has an LP that is generally expected to equal the DW (pattern) LP. Valério de Carvalho
+(1999) proved this equality for cutting stock [V per secondary sources]. Its transfer to the batch model
+of [6] is **[unverified-after-check]**. So it would
 inherit the same weakness and is also impractical at δ = 300,000.
 
 ## 4. Verdict, terminology and required citations
@@ -194,15 +203,15 @@ None of these change the certified number. They are wording and evidence-level f
    *Int. J. Production Research* 32(7):1615–1635. doi:10.1080/00207549408957026. [V] Defines the problem
    class and proves makespan and ΣC NP-hard. Gives heuristics. *Applies exactly* with p_j = L+1+j.
 2. **Zhang, G., Cai, X., Lee, C.-Y., Wong, C.K. (2001).** Minimizing makespan on a single batch
-   processing machine with nonidentical job sizes. *Naval Research Logistics* 48(3):226–240 (pages
-   differ by source). DOI not verified. [V] 3/2 for a restricted case (best possible unless P=NP), 7/4
+   processing machine with nonidentical job sizes. *Naval Research Logistics* 48(3):226–240.
+   doi:10.1002/nav.4. [V] 3/2 for a restricted case (best possible unless P=NP), 7/4
    in general.
 3. **Dupont, L., Dhaenens-Flipo, C. (2002).** Minimizing the makespan on a batch machine with
-   non-identical job sizes: an exact procedure. *Computers & OR* 29(7):807–819. [V venue] DOI not
-   verified. B&B with dominance. Content not read.
-4. **Parsa, N.R., Karimi, B., Husseinzadeh Kashan, A. (2010).** A branch and price algorithm to minimize
+   non-identical job sizes: an exact procedure. *Computers & OR* 29(7):807–819.
+   doi:10.1016/S0305-0548(00)00078-2. [V] B&B with dominance. Content not read.
+4. **Rafiee Parsa, N., Karimi, B., Husseinzadeh Kashan, A. (2010).** A branch and price algorithm to minimize
    makespan on a single batch processing machine with non-identical job sizes. *Computers & OR*
-   37(10):1720–1730. doi:10.1016/j.cor.2009.12.007. [V DOI. Authors from a secondary summary.]
+   37(10):1720–1730. doi:10.1016/j.cor.2009.12.007. [V; authors from Crossref]
    Set-partitioning/column generation. Instances up to 500 jobs according to [6]; matching that citation to this paper is my inference.
 5. **Muter, İ. (2020).** Exact algorithms to minimize makespan on single and parallel batch processing
    machines. *EJOR* 285(2):470–483. doi:10.1016/j.ejor.2020.01.065. [V] Column-and-cut generation.
@@ -219,16 +228,16 @@ None of these change the certified number. They are wording and evidence-level f
    our cost with L. NP-hard. Bin-packing bounds, a heuristic and an enumerative algorithm. The path is a
    special case.
 9. **Hamaguchi, S., Katoh, N. (1998).** A capacitated vehicle routing problem on a tree. *ISAAC '98*,
-   LNCS 1533:397–406. DOI not verified. [V] Edge lower bound, which on a path is our volume bound, and
+   LNCS 1533:399–407 (publisher pages; some indexes give 397–406). doi:10.1007/3-540-49381-6_42. [V] Edge lower bound, which on a path is our volume bound, and
    a 1.5-approximation (splittable).
 10. **Becker, A. (2018).** A tight 4/3 approximation for capacitated vehicle routing in trees.
-    *APPROX 2018*, LIPIcs. doi:10.4230/LIPIcs.APPROX-RANDOM.2018.3. [V] Uses the same edge bound.
+    *APPROX/RANDOM 2018*, LIPIcs 116, 3:1–3:15. doi:10.4230/LIPIcs.APPROX-RANDOM.2018.3. [V] Uses the same edge bound.
     Instances at 4/3 × bound exist (Asano et al.).
 11. **Wu, Y., Lu, X. (2022).** Capacitated vehicle routing problem on line with unsplittable demands.
     *J. Comb. Optim.* 44(3):1953–1963. doi:10.1007/s10878-020-00565-5. [V] Tight 5/3-approximation on
     the line. Depot position not checked.
-12. **Geoffrion, A.M. (1974).** Lagrangean relaxation for integer programming. *Math. Programming
-    Study* 2:82–114. [M] The Lagrangian bound equals optimisation over the convex hull of the kept
+12. **Geoffrion, A.M. (1974).** Lagrangean relaxation for integer programming. *Mathematical
+    Programming Study* 2:82–114. doi:10.1007/BFb0120690. [V] The Lagrangian bound equals optimisation over the convex hull of the kept
     constraints. Explains why the LP–R7 hybrid adds nothing.
 13. **Christofides, N., Mingozzi, A., Toth, P. (1981).** State-space relaxation procedures for the
     computation of bounds to routing problems. *Networks* 11(2):145–164. doi:10.1002/net.3230110207.
@@ -250,14 +259,14 @@ None of these change the certified number. They are wording and evidence-level f
     decision diagrams. *INFORMS J. Computing* 28(1):47–66. doi:10.1287/ijoc.2015.0648. [V] DD-based
     B&B with relaxed DDs for dual bounds and restricted DDs for primal bounds. Exact cutsets.
 19. **Gillard, X., Coppé, V., Schaus, P., Cire, A.A. (2021).** Improving the filtering of
-    branch-and-bound MDD solver. *CPAIOR 2021*, LNCS 12735:231–247; arXiv:2104.11951. [V] Rough upper
+    branch-and-bound MDD solver. *CPAIOR 2021*, LNCS 12735:231–247. doi:10.1007/978-3-030-78230-6_15; arXiv:2104.11951. [V] Rough upper
     bound (RUB) and local-bound pruning, which is like the h test.
 20. **Coppé, V., Gillard, X., Schaus, P. (2024).** Decision diagram-based branch-and-bound with caching
     for dominance and suboptimality detection. *INFORMS J. Computing* 36(6):1522–1542.
     doi:10.1287/ijoc.2022.0340. [V] Cached per-state expansion thresholds. This is the closest DD
     analogue to per-cut ceilings. Worth checking against the seed idea.
 21. **Sniedovich, M., Voß, S. (2006).** The corridor method: a dynamic programming inspired
-    metaheuristic. *Control and Cybernetics* 35(3):551–578. [V] DP restricted to a neighbourhood of an
+    metaheuristic. *Control and Cybernetics* 35(3):551–578. No DOI found. [V] DP restricted to a neighbourhood of an
     incumbent. Heuristic only.
 22. **Korf, R.E. (1985).** Depth-first iterative-deepening: an optimal admissible tree search.
     *Artificial Intelligence* 27(1):97–109. doi:10.1016/0004-3702(85)90084-0. [V] Threshold passes: the
@@ -266,15 +275,16 @@ None of these change the certified number. They are wording and evidence-level f
     64(1–3):100–118. doi:10.1016/S0019-9958(85)80046-2. [V] Cutoff/banded DP that is exact whenever the
     answer ≤ k. It relies on monotone diagonals, which H9 lacks.
 24. **Zhang, Z., Schwartz, S., Wagner, L., Miller, W. (2000).** A greedy algorithm for aligning DNA
-    sequences. *J. Computational Biology* 7(1–2):203–214. DOI not verified. [V] X-drop: prune cells
+    sequences. *J. Computational Biology* 7(1–2):203–214. doi:10.1089/10665270050081478. [V] X-drop: prune cells
     that fall X below the best. Inexact because scores can recover, which is the problem the seeds solve.
-25. **Russell, S. (1992).** Efficient memory-bounded search methods. *ECAI 1992*, pp. 1–5. [V venue]
+25. **Russell, S. (1992).** Efficient memory-bounded search methods. *ECAI 1992* (Vienna), pp. 1–5 (per DBLP). No DOI. [V]
     SMA*: forgotten nodes keep a backed-up f-bound in the parent. Closest search-literature analogue to
     "pruned but still accounted for".
 
 ## Limitations
 
-Abstracts and secondary summaries only. No full-text reading of [1]–[6], [8], [12], [25]. Exact page
-ranges and DOIs marked "not verified" need checking before publication. The search was in English and
+Abstracts and secondary summaries only. No full-text reading of [1]–[6], [8], [12], [25]. All 25
+bibliography entries were checked against publisher or DBLP metadata (A5b). Content claims are still
+based on abstracts. The search was in English and
 web-indexed. Negative findings ("no precedent found") are weak evidence. A specialist in the
 DD/DP-B&B community (refs 18–20) is the right independent check on novelty.
